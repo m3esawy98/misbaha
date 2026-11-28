@@ -59,7 +59,8 @@ h1{font:700 clamp(30px,5vw,44px)/1.05 "El Messiri",serif;margin:0}
 .main::before{content:"";position:absolute;inset:-40% -20% auto;height:70%;background:radial-gradient(closest-side,color-mix(in srgb,var(--c) 22%,transparent),transparent);pointer-events:none}
 .zname{font:700 clamp(26px,4.4vw,40px)/1.25 "El Messiri",serif;margin:4px 0 2px;text-wrap:balance;position:relative}
 .zmeta{color:var(--mute);font-size:14px;position:relative}
-.ring{position:relative;display:block;width:min(80vw,360px);aspect-ratio:1;margin:14px auto 8px;border-radius:50%;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.hsw{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;margin:0}
+.ring{position:relative;display:block;cursor:pointer;-webkit-tap-highlight-color:transparent;width:min(80vw,360px);aspect-ratio:1;margin:14px auto 8px;border-radius:50%;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 .ring svg{width:100%;height:100%;overflow:visible}
 .ring .center{position:absolute;inset:0;display:grid;place-content:center;pointer-events:none}
 .cnt{font:700 clamp(64px,13vw,96px)/1 "Readex Pro",sans-serif;font-variant-numeric:tabular-nums}
@@ -150,10 +151,11 @@ h1{font:700 clamp(30px,5vw,44px)/1.05 "El Messiri",serif;margin:0}
       <div class="ztext" id="ztext" hidden></div>
       <div class="prs" id="prs" role="group" aria-label="اختر الصلاة" hidden></div>
       <div class="zmeta" id="zmeta"></div>
-      <button class="ring" id="ring" aria-label="اضغط للتسبيح">
+      <label class="ring" id="ring" role="button" tabindex="0" aria-label="اضغط للتسبيح">
+        <input type="checkbox" switch class="hsw" id="hsw" tabindex="-1" aria-hidden="true">
         <svg viewBox="0 0 300 300" id="ringSvg"></svg>
         <div class="center"><div class="cnt" id="cnt">0</div><div class="of" id="of"></div><div class="hint">اضغط هنا أو زر المسافة</div></div>
-      </button>
+      </label>
       <div class="navrow">
         <button class="nav prev" id="prev" aria-label="الذكر السابق"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         <button class="nav next" id="next" aria-label="الذكر التالي"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -287,7 +289,22 @@ function tone(f,start,dur,vol){
     o.connect(g).connect(ac.destination);o.start(t);o.stop(t+dur+.05);
   }catch(e){}
 }
-const vib=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+/* الاهتزاز: أندرويد عن طريق vibrate، والآيفون (iOS 18+) عن طريق مفتاح switch
+   — سفاري بيعمل اهتزاز خفيف كل ما مفتاح switch يتقلب (نفس طريقة تطبيق العادات) */
+const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform));
+function iosHaptic(){
+  try{const label=document.createElement('label');label.setAttribute('aria-hidden','true');label.style.display='none';
+  const input=document.createElement('input');input.type='checkbox';input.setAttribute('switch','');
+  label.appendChild(input);document.head.appendChild(label);label.click();document.head.removeChild(label)}catch(e){}
+}
+/* p: رقم أو نمط [اهتزاز، سكوت، اهتزاز…] بالمللي ثانية. sw=true لو اللمسة نفسها قلبت المفتاح (يعني أول نبضة حصلت خلاص) */
+function buzz(p,sw){
+  try{
+    if(!IOS){if(typeof navigator.vibrate==='function')navigator.vibrate(p);return}
+    const a=Array.isArray(p)?p:[p];let t=0;
+    for(let i=0;i<a.length;i+=2){const at=t;if(!(i===0&&sw)){if(at===0)iosHaptic();else setTimeout(iosHaptic,at)}t+=a[i]+(a[i+1]||0)}
+  }catch(e){}
+}
 const sndTick=()=>tone(1400,0,.05,.08);
 const sndAlert=()=>{tone(880,0,.18,.3);tone(1175,.18,.25,.3)};
 const sndDone=()=>{[784,988,1175,1568].forEach((f,i)=>tone(f,i*.13,.5,.28))};
@@ -350,12 +367,12 @@ function toast(msg,btn,fn){
   $('toast').classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>$('toast').classList.remove('show'),3500);
 }
 function nextUnfinished(){const i=S.azkar.indexOf(cur());for(let k=1;k<S.azkar.length;k++){const z=S.azkar[(i+k)%S.azkar.length];if(!z.perPrayer&&!prog(z).done)return z}return null}
-function tap(){
+function tap(sw){sw=sw===true;
   rollover();
   const z=cur(),c=cnt(z)+1;S.counts[kz(z)]=c;if(z.perPrayer)S.pp[z.id]=curPr(z);save();
   const ring=$('ring');
   if(c===z.target){
-    if(z.sound)sndDone();if(z.vib)vib([120,80,120,80,300]);
+    if(z.sound)sndDone();if(z.vib)buzz([120,80,120,80,300],sw);
     ring.classList.remove('pulse');void ring.offsetWidth;ring.classList.add('pulse');
     const n=nextUnfinished();
     if(z.perPrayer){const pn=PRAYERS.find(([p])=>p===curPr(z))[1],ds=prog(z).du;
@@ -364,19 +381,22 @@ function tap(){
     else if(n)toast(`اكتمل «${z.name}»`,'التالي',()=>{S.cur=n.id;save();render()});
     else toast('ما شاء الله! أكملت كل أهداف اليوم');
   }else if(z.alerts.includes(c)){
-    if(z.sound)sndAlert();if(z.vib)vib([200,90,200]);
+    if(z.sound)sndAlert();if(z.vib)buzz([200,90,200],sw);
     ring.classList.remove('pulse');void ring.offsetWidth;ring.classList.add('pulse');
     toast(`وصلت إلى ${ar(c)} من «${z.name}»`);
   }else{
-    if(S.tick)vib(15);if(S.tickSnd)sndTick();
+    if(S.tick)buzz(15,sw);if(S.tickSnd)sndTick();
   }
   render();
 }
-$('ring').addEventListener('click',tap);
+/* الآيفون: اللمسة على الدايرة بتقلب مفتاح switch مخفي، فسفاري يهزّ الموبايل، وبعدين نعدّ */
+$('hsw').addEventListener('change',e=>{e.stopPropagation();tap(true)});
+$('ring').addEventListener('click',e=>{if(e.target===$('hsw'))return;if($('hsw').disabled){e.preventDefault();tap()}});
+const hswSync=()=>{$('hsw').disabled=!(IOS&&S.tick)};hswSync();
 document.addEventListener('keydown',e=>{
   if($('ov').classList.contains('show')){if(e.key==='Escape')closeM();return}
   if(e.target.tagName==='INPUT'||e.target.tagName==='BUTTON'&&(e.code==='Space'||e.key==='Enter'))return;
-  if(e.code==='Space'||e.key==='Enter'&&e.target===document.body){e.preventDefault();tap()}
+  if(e.code==='Space'||e.key==='Enter'&&(e.target===document.body||e.target.id==='ring')){e.preventDefault();tap()}
   if(e.key==='ArrowLeft')go(1);if(e.key==='ArrowRight')go(-1);
 });
 function go(d){const i=S.azkar.indexOf(cur());S.cur=S.azkar[(i+d+S.azkar.length)%S.azkar.length].id;save();render()}
@@ -393,7 +413,7 @@ $('reset').onclick=()=>{
   if(Date.now()-resetArm<3000){S.counts[kz(cur())]=0;save();render();$('reset').textContent='⟲ تصفير';resetArm=0;return}
   resetArm=Date.now();$('reset').textContent='اضغط مرة أخرى للتأكيد';setTimeout(()=>{$('reset').textContent='⟲ تصفير'},3000);
 };
-['autoNext','tick','tickSnd'].forEach(k=>$(k).onchange=e=>{S[k]=e.target.checked;save()});
+['autoNext','tick','tickSnd'].forEach(k=>$(k).onchange=e=>{S[k]=e.target.checked;save();hswSync()});
 
 /* editor */
 let editing=null,fAlerts=[],fColor=COLORS[0],delArm=0;
