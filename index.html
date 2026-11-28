@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#f5efe4" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0b2f2c" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -27,6 +27,7 @@
 --acc:#ff7a59}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+html,body,button,label,input,select,textarea,a,.ring,.hsw{touch-action:manipulation}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Readex Pro",Tahoma,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none}
@@ -59,7 +60,9 @@ h1{font:700 clamp(30px,5vw,44px)/1.05 "El Messiri",serif;margin:0}
 .main::before{content:"";position:absolute;inset:-40% -20% auto;height:70%;background:radial-gradient(closest-side,color-mix(in srgb,var(--c) 22%,transparent),transparent);pointer-events:none}
 .zname{font:700 clamp(26px,4.4vw,40px)/1.25 "El Messiri",serif;margin:4px 0 2px;text-wrap:balance;position:relative}
 .zmeta{color:var(--mute);font-size:14px;position:relative}
-.hsw{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;margin:0}
+.hsw{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:.011;border-radius:50%;z-index:3;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.hsw:disabled{pointer-events:none}
+.hsw:focus,.hsw:focus-visible{outline:none}
 .ring{position:relative;display:block;cursor:pointer;-webkit-tap-highlight-color:transparent;width:min(80vw,360px);aspect-ratio:1;margin:14px auto 8px;border-radius:50%;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 .ring svg{width:100%;height:100%;overflow:visible}
 .ring .center{position:absolute;inset:0;display:grid;place-content:center;pointer-events:none}
@@ -205,7 +208,7 @@ h1{font:700 clamp(30px,5vw,44px)/1.05 "El Messiri",serif;margin:0}
           <span class="date" id="vibHint"></span>
         </div>
         <label class="toggle">صوت خفيف مع كل تسبيحة<input type="checkbox" class="sw" id="tickSnd"></label>
-        <div class="date" style="margin-top:6px">رقم النسخة: ١٫٥</div>
+        <div class="date" style="margin-top:6px">رقم النسخة: ١٫٧</div>
       </div>
     </aside>
   </div>
@@ -381,6 +384,7 @@ function render(){
   $('week').innerHTML=days.map((d,i)=>`<div class="day ${i===6?'today':''}" title="${ar(d.v)}٪"><span>${ar(d.v)}٪</span><div class="col"><i style="height:${d.v}%"></i></div><span>${esc(d.lbl)}</span></div>`).join('');
   $('autoNext').checked=!!S.autoNext;drawVibG();$('tickSnd').checked=!!S.tickSnd;
   const ch=$('chips').querySelector('[aria-pressed=true]');if(ch)ch.scrollIntoView({block:'nearest',inline:'nearest'});
+  if(typeof hswSync==='function')hswSync();
 }
 
 /* counting */
@@ -415,7 +419,17 @@ function tap(sw){sw=sw===true;
 /* الآيفون: اللمسة على الدايرة بتقلب مفتاح switch مخفي، فسفاري يهزّ الموبايل، وبعدين نعدّ */
 $('hsw').addEventListener('change',e=>{e.stopPropagation();tap(true)});
 $('ring').addEventListener('click',e=>{if(e.target===$('hsw'))return;if($('hsw').disabled){e.preventDefault();tap()}});
-const hswSync=()=>{$('hsw').disabled=!(IOS&&S.vibG==='every')};hswSync();
+/* سفاري على الآيفون بيهتز بس لما المستخدم نفسه يلمس مفتاح switch.
+   فبنشغّل المفتاح الشفاف فوق الدايرة بس قبل الضغطة اللي هتوصّل لهدف مرحلي أو نهائي،
+   وباقي الضغطات بتروح للدايرة العادية من غير اهتزاز */
+function hswSync(){
+  const z=cur();let on=false;
+  if(IOS&&z&&S.vibG!=='off'){
+    const n=cnt(z)+1;
+    on=S.vibG==='every'||n===z.target||(S.vibG==='milestones'&&z.alerts.includes(n));
+  }
+  $('hsw').disabled=!on;
+}
 const VHINT={milestones:'مثلاً لو الهدف ١٠٠ والتقسيم ٣٣ و٦٦: يهتز عند ٣٣ و٦٦ و١٠٠ بس',goal:'يهتز بس لما توصل للعدد المطلوب',every:'اهتزاز خفيف مع كل تسبيحة، وأقوى عند الأهداف',off:'مفيش اهتزاز خالص'};
 function drawVibG(){$('vibG').querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-checked',b.dataset.v===S.vibG));$('vibHint').textContent=VHINT[S.vibG]||''}
 $('vibG').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;S.vibG=b.dataset.v;save();hswSync();drawVibG();if(S.vibG!=='off')buzz(40)};
