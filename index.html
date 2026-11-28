@@ -85,6 +85,10 @@ h1{font:700 clamp(30px,5vw,44px)/1.05 "El Messiri",serif;margin:0}
 .ring:active .disc{transform:scale(.97)}
 .disc{transition:transform .08s;transform-origin:150px 150px}
 .pulse{animation:pl .45s ease-out}
+@keyframes shk{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
+.shake{animation:shk .4s ease}
+.ring.capped{cursor:default}
+.ring.capped .hint{color:var(--c);font-weight:600}
 @keyframes pl{0%{transform:scale(1)}40%{transform:scale(1.04)}100%{transform:scale(1)}}
 .acts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;max-width:480px;margin:2px auto 0;padding:8px;position:relative;
   background:color-mix(in srgb,var(--bg2) 70%,var(--card));border:1px solid var(--line);border-radius:24px}
@@ -185,7 +189,7 @@ h1{font:700 clamp(30px,5vw,44px)/1.05 "El Messiri",serif;margin:0}
       <label class="ring" id="ring" role="button" tabindex="0" aria-label="اضغط للتسبيح">
         <input type="checkbox" switch class="hsw" id="hsw" tabindex="-1" aria-hidden="true">
         <svg viewBox="0 0 300 300" id="ringSvg"></svg>
-        <div class="center"><div class="cnt" id="cnt">0</div><div class="of" id="of"></div><div class="hint">اضغط هنا أو زر المسافة</div></div>
+        <div class="center"><div class="cnt" id="cnt">0</div><div class="of" id="of"></div><div class="hint" id="hint">اضغط هنا أو زر المسافة</div></div>
       </label>
       <div class="navrow">
         <button class="nav prev" id="prev" aria-label="الذكر السابق"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -222,7 +226,7 @@ h1{font:700 clamp(30px,5vw,44px)/1.05 "El Messiri",serif;margin:0}
           <span class="date" id="vibHint"></span>
         </div>
         <label class="toggle">صوت خفيف مع كل تسبيحة<input type="checkbox" class="sw" id="tickSnd"></label>
-        <div class="date" style="margin-top:6px">رقم النسخة: ١٫٩</div>
+        <div class="date" style="margin-top:6px">رقم النسخة: ٢٫٠</div>
       </div>
     </aside>
   </div>
@@ -233,7 +237,8 @@ h1{font:700 clamp(30px,5vw,44px)/1.05 "El Messiri",serif;margin:0}
     <h3 id="mt">ذكر جديد</h3>
     <label class="f"><span>نص الذكر</span><input class="in" id="fName" maxlength="80" required placeholder="مثال: سبحان الله وبحمده"></label>
     <label class="f"><span>النص الكامل (اختياري — يظهر تحت الاسم)</span><textarea class="in" id="fText" rows="3" maxlength="3000" style="line-height:1.8;resize:vertical"></textarea></label>
-    <label class="toggle" style="margin:-4px 0 10px">كرّره للخمس صلوات (عدّاد منفصل لكل صلاة)<input type="checkbox" class="sw" id="fPer"></label>
+    <label class="toggle" style="margin:-4px 0 4px">كرّره للخمس صلوات (عدّاد منفصل لكل صلاة)<input type="checkbox" class="sw" id="fPer"></label>
+    <label class="toggle" style="margin:0 0 10px">وقّف العدّ عند الوصول للعدد المطلوب<input type="checkbox" class="sw" id="fCap"></label>
     <label class="f"><span id="fTargetLbl">العدد المطلوب يومياً</span><input class="in" id="fTarget" type="number" inputmode="numeric" min="1" max="100000" required></label>
     <div class="row" style="margin:-6px 0 14px" id="presets"></div>
     <div class="f"><span>نقاط التنبيه (عند الوصول لهذه الأعداد)</span>
@@ -384,7 +389,9 @@ function render(){
   if(z.perPrayer){const cp=curPr(z);$('prs').innerHTML=PRAYERS.map(([p,n])=>{const c=pc(z,p),ok=c>=z.target;return `<button class="pr ${ok?'ok':''}" data-p="${p}" aria-pressed="${p===cp}">${n}<small>${ok?'✓ تم':ar(c)+' / '+ar(z.target)}</small></button>`}).join('')}
   const left=z.target-cnt(z);
   const pn=z.perPrayer?' — '+PRAYERS.find(([p])=>p===curPr(z))[1]:'';
-  $('zmeta').textContent=left>0?`باقي ${ar(left)} للوصول للهدف${pn}`:`ما شاء الله، اكتمل الهدف${pn}`;
+  $('zmeta').textContent=left>0?`باقي ${ar(left)} للوصول للهدف${pn}`:`ما شاء الله، اكتمل الهدف${pn}${z.cap?' — العدّ متوقف':''}`;
+    const capped=!!z.cap&&left<=0;$('ring').classList.toggle('capped',capped);
+    $('hint').textContent=capped?'اكتمل ✓':'اضغط هنا أو زر المسافة';
   $('ringSvg').innerHTML=ringSvg(z);
   $('cnt').textContent=ar(cnt(z));
   $('of').textContent='من '+ar(z.target);
@@ -411,6 +418,12 @@ function toast(msg,btn,fn){
 function nextUnfinished(){const i=S.azkar.indexOf(cur());for(let k=1;k<S.azkar.length;k++){const z=S.azkar[(i+k)%S.azkar.length];if(!z.perPrayer&&!prog(z).done)return z}return null}
 function tap(sw){sw=sw===true;
   rollover();
+  {const z=cur();if(z&&z.cap&&cnt(z)>=z.target){
+    const r=$('ring');r.classList.remove('shake');void r.offsetWidth;r.classList.add('shake');
+    const n=z.perPrayer?null:nextUnfinished();
+    if(n)toast(`«${z.name}» اكتمل والعدّ متوقف عند ${ar(z.target)}`,'التالي',()=>{S.cur=n.id;save();render()});
+    else toast(`«${z.name}» اكتمل والعدّ متوقف عند ${ar(z.target)}`);
+    render();return}}
   const z=cur(),c=cnt(z)+1;S.counts[kz(z)]=c;if(z.perPrayer)S.pp[z.id]=curPr(z);save();
   const ring=$('ring');
   if(c===z.target){
@@ -483,7 +496,7 @@ function drawAlerts(){
 function openM(z){
   editing=z||null;
   $('mt').textContent=z?'تعديل الذكر':'ذكر جديد';
-  $('fName').value=z?z.name:'';$('fText').value=z?(z.text||''):'';$('fPer').checked=!!(z&&z.perPrayer);perLbl();$('fTarget').value=z?z.target:33;
+  $('fName').value=z?z.name:'';$('fText').value=z?(z.text||''):'';$('fPer').checked=!!(z&&z.perPrayer);$('fCap').checked=!!(z&&z.cap);perLbl();$('fTarget').value=z?z.target:33;
   fAlerts=z?[...z.alerts]:[];$('fSound').checked=z?z.sound:true;
   fColor=z?z.color:COLORS[S.azkar.length%COLORS.length];
   $('del').style.display=z&&S.azkar.length>1?'':'none';$('del').textContent='حذف الذكر';delArm=0;
@@ -582,7 +595,7 @@ $('form').addEventListener('submit',e=>{
   e.preventDefault();
   const name=$('fName').value.trim(),T=Math.floor(+$('fTarget').value);
   if(!name||!T||T<1){$('err').textContent='اكتب نص الذكر والعدد';return}
-  const data={name,text:$('fText').value.trim(),perPrayer:$('fPer').checked,target:T,alerts:fAlerts.filter(a=>a<T),sound:$('fSound').checked,color:fColor};
+  const data={name,text:$('fText').value.trim(),perPrayer:$('fPer').checked,cap:$('fCap').checked,target:T,alerts:fAlerts.filter(a=>a<T),sound:$('fSound').checked,color:fColor};
   if(editing)Object.assign(editing,data);else{const z={id:uid(),...data};S.azkar.push(z);S.cur=z.id}
   save();closeM();render();
 });
