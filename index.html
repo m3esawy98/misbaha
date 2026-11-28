@@ -73,17 +73,18 @@ h1{font:700 clamp(30px,5vw,44px)/1.05 "El Messiri",serif;margin:0}
 .disc{transition:transform .08s;transform-origin:150px 150px}
 .pulse{animation:pl .45s ease-out}
 @keyframes pl{0%{transform:scale(1)}40%{transform:scale(1.04)}100%{transform:scale(1)}}
-.acts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;max-width:600px;margin:0 auto;position:relative}
-.act{--k:#4ea8de;min-height:52px;padding:6px 10px;border-radius:16px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:15px;font-weight:600;white-space:nowrap;
-  background:color-mix(in srgb,var(--k) 14%,var(--card));color:color-mix(in srgb,var(--k) 62%,var(--ink));border:1.5px solid color-mix(in srgb,var(--k) 38%,transparent);transition:transform .1s,background .2s,color .2s}
-.act svg{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.act:hover{background:color-mix(in srgb,var(--k) 24%,var(--card))}
-.act:active{transform:scale(.96)}
-.act.undo{--k:#4ea8de}.act.reset{--k:#e5484d}.act.cut{--k:#f2a93b}
-.act.edit{--k:#14a89a;background:var(--k);border-color:var(--k);color:#fff;box-shadow:0 8px 18px -10px var(--k)}
-.act.edit:hover{background:color-mix(in srgb,var(--k) 85%,#000)}
-.act.reset.armed{background:#e5484d;border-color:#e5484d;color:#fff;font-size:13px}
-@media(max-width:480px){.acts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.acts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;max-width:480px;margin:2px auto 0;padding:8px;position:relative;
+  background:color-mix(in srgb,var(--bg2) 70%,var(--card));border:1px solid var(--line);border-radius:24px}
+.act{--k:#3d9be0;display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 2px 6px;border-radius:18px;font-size:13px;font-weight:600;color:var(--ink);white-space:nowrap;transition:background .2s,transform .1s}
+.act .ic{width:48px;height:48px;border-radius:16px;display:grid;place-items:center;background:color-mix(in srgb,var(--k) 16%,var(--card));color:color-mix(in srgb,var(--k) 78%,var(--ink));
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--k) 22%,transparent);transition:background .2s,color .2s,transform .15s}
+.act svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.act:hover{background:color-mix(in srgb,var(--k) 8%,transparent)}
+.act:active .ic{transform:scale(.9)}
+.act.undo{--k:#3d9be0}.act.reset{--k:#e5484d}.act.cut{--k:#f0a030}.act.edit{--k:#14a89a}
+.act.edit .ic{background:linear-gradient(145deg,color-mix(in srgb,var(--k) 80%,#fff),var(--k));color:#fff;box-shadow:0 8px 16px -8px var(--k)}
+.act.reset.armed .ic{background:#e5484d;color:#fff;animation:pl .45s ease-out}
+.act.reset.armed .lb{color:#e5484d}
 .btn{min-height:44px;padding:8px 18px;border-radius:14px;background:var(--bg2);border:1px solid var(--line);font-size:15px;display:inline-flex;align-items:center;gap:6px}
 .btn.pri{background:var(--c);border-color:var(--c);color:#fff}
 .btn.danger{color:#d9483b}
@@ -178,10 +179,10 @@ h1{font:700 clamp(30px,5vw,44px)/1.05 "El Messiri",serif;margin:0}
         <button class="nav next" id="next" aria-label="الذكر التالي"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       </div>
       <div class="acts">
-        <button class="act undo" id="undo"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg><span>تراجع</span></button>
-        <button class="act reset" id="reset"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span class="lb">تصفير</span></button>
-        <button class="act cut" id="splitBtn"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4L8.1 15.9M14.5 14.5L20 20M8.1 8.1L12 12"/></svg><span>التقسيم</span></button>
-        <button class="act edit" id="edit"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg><span>تعديل</span></button>
+        <button class="act undo" id="undo"><span class="ic"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></span><span>تراجع</span></button>
+        <button class="act reset" id="reset"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></span><span class="lb">تصفير</span></button>
+        <button class="act cut" id="splitBtn"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4L8.1 15.9M14.5 14.5L20 20M8.1 8.1L12 12"/></svg></span><span>التقسيم</span></button>
+        <button class="act edit" id="edit"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg></span><span>تعديل</span></button>
       </div>
     </section>
 
@@ -208,7 +209,7 @@ h1{font:700 clamp(30px,5vw,44px)/1.05 "El Messiri",serif;margin:0}
           <span class="date" id="vibHint"></span>
         </div>
         <label class="toggle">صوت خفيف مع كل تسبيحة<input type="checkbox" class="sw" id="tickSnd"></label>
-        <div class="date" style="margin-top:6px">رقم النسخة: ١٫٧</div>
+        <div class="date" style="margin-top:6px">رقم النسخة: ١٫٨</div>
       </div>
     </aside>
   </div>
@@ -449,7 +450,7 @@ $('chips').onclick=pick;$('goals').onclick=pick;
 $('prs').onclick=e=>{const b=e.target.closest('[data-p]');if(b){S.pp[cur().id]=b.dataset.p;save();render()}};
 $('undo').onclick=()=>{const z=cur();if(cnt(z)>0){S.counts[kz(z)]=cnt(z)-1;save();render()}};
 let resetArm=0;
-const resetLbl=on=>{$('reset').classList.toggle('armed',on);$('reset').querySelector('.lb').textContent=on?'اضغط تاني للتأكيد':'تصفير'};
+const resetLbl=on=>{$('reset').classList.toggle('armed',on);$('reset').querySelector('.lb').textContent=on?'تأكيد؟':'تصفير'};
 $('reset').onclick=()=>{
   if(Date.now()-resetArm<3000){S.counts[kz(cur())]=0;save();render();resetLbl(false);resetArm=0;return}
   resetArm=Date.now();resetLbl(true);setTimeout(()=>{if(Date.now()-resetArm>=2900)resetLbl(false)},3000);
