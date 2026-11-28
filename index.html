@@ -201,7 +201,9 @@ h1{font:700 clamp(30px,5vw,44px)/1.05 "El Messiri",serif;margin:0}
         <b>قسّم بنفسك</b>
         <div class="row"><span>قسّم الهدف إلى</span><input class="in sm" id="sParts" type="number" inputmode="numeric" min="2" value="3"><span>أجزاء متساوية</span><button type="button" class="btn" id="applyParts">تطبيق</button></div>
         <div class="row"><span>أو نبّهني كل</span><input class="in sm" id="sEvery" type="number" inputmode="numeric" min="1" value="10"><span>تسبيحة</span><button type="button" class="btn" id="applyEvery">تطبيق</button></div>
-        <div class="row"><span>أو بأجزاء مختلفة</span><input class="in wide" id="sCustom" inputmode="numeric" placeholder="مثلاً: 10 + 25 + 40"><button type="button" class="btn" id="applyCustom">تطبيق</button></div>
+        <div class="row"><span>أو بأجزاء مختلفة</span><input class="in sm" id="sSeg" type="number" inputmode="numeric" min="1" placeholder="١٠" aria-label="حجم الجزء"><button type="button" class="btn" id="addSeg">+ جزء</button></div>
+        <div class="row" id="segTags"><span class="date">اكتب حجم الجزء واضغط «+ جزء»، وكرّر لكل جزء</span></div>
+        <div class="row" id="segActs" hidden><button type="button" class="btn" id="applyCustom">تطبيق الأجزاء</button><button type="button" class="pill" id="clearSegs">مسح الأجزاء</button></div>
         <div class="segs" id="sSegs" hidden></div>
         <button type="button" class="pill" id="sFit" hidden></button>
         <label class="chk"><input type="checkbox" id="sKeep">أضِف على التنبيهات الحالية بدل ما تستبدلها</label>
@@ -411,7 +413,7 @@ function openM(z){
   $('del').style.display=z&&S.azkar.length>1?'':'none';$('del').textContent='حذف الذكر';delArm=0;
   $('presets').innerHTML=[33,34,99,100,500,1000].map(n=>`<button type="button" class="pill" data-n="${n}">${ar(n)}</button>`).join('');
   $('fColors').innerHTML=COLORS.map(c=>`<button type="button" class="sw-c" style="--c:${c}" data-c="${c}" aria-label="لون" aria-pressed="${c===fColor}"></button>`).join('');
-  $('err').textContent='';$('sKeep').checked=false;$('sCustom').value='';drawAlerts();lastSplit='parts';splitPrev();
+  $('err').textContent='';$('sKeep').checked=false;cSegs=[];drawSegTags();drawAlerts();lastSplit='parts';splitPrev();
   $('ov').classList.add('show');setTimeout(()=>$('fName').focus(),50);
 }
 const perLbl=()=>{$('fTargetLbl').textContent=$('fPer').checked?'العدد المطلوب بعد كل صلاة':'العدد المطلوب يومياً'};
@@ -424,11 +426,11 @@ $('fTarget').oninput=()=>{drawAlerts();splitPrev()};
 const byParts=(T,p)=>{const r=[];for(let i=1;i<p;i++)r.push(Math.round(T*i/p));return r};
 const byEvery=(T,x)=>{const r=[];for(let a=x;a<T;a+=x)r.push(a);return r};
 const fmtList=l=>l.length?(l.slice(0,12).map(ar).join('، ')+(l.length>12?` … (${ar(l.length)} تنبيه)`:'')):'لا توجد نقاط';
-let lastSplit='parts';
+let lastSplit='parts',cSegs=[];
 const toLat=t=>String(t).replace(/[٠-٩]/g,d=>d.charCodeAt(0)-1632).replace(/[۰-۹]/g,d=>d.charCodeAt(0)-1776);
 const parseSegs=t=>toLat(t).split(/[^0-9]+/).filter(Boolean).map(Number).filter(n=>n>0);
 function customCalc(T){
-  const parts=parseSegs($('sCustom').value);if(!parts.length)return{err:'اكتب أحجام الأجزاء، مثلاً: 10 + 25 + 40'};
+  const parts=cSegs.slice();if(!parts.length)return{err:'اكتب حجم كل جزء واضغط «+ جزء»'};
   const sum=parts.reduce((a,b)=>a+b,0);const pts=[];let acc=0;
   for(const n of parts){acc+=n;if(acc<T)pts.push(acc)}
   return{parts,sum,pts,over:sum>T};
@@ -472,9 +474,17 @@ function applySplit(kind){
   fAlerts=$('sKeep').checked?fAlerts.concat(l):l;$('err').textContent='';drawAlerts();splitPrev();
 }
 $('applyParts').onclick=()=>applySplit('parts');$('applyCustom').onclick=()=>applySplit('custom');
-$('sCustom').oninput=()=>{lastSplit='custom';splitPrev()};$('sCustom').onfocus=$('sCustom').oninput;
+function drawSegTags(){
+  $('segTags').innerHTML=cSegs.length?cSegs.map((n,i)=>(i?'<span class="date">+</span>':'')+`<span class="tag">${ar(n)}<button type="button" data-si="${i}" aria-label="حذف الجزء">×</button></span>`).join('')+`<span class="date">= ${ar(cSegs.reduce((a,b)=>a+b,0))}</span>`:'<span class="date">اكتب حجم الجزء واضغط «+ جزء»، وكرّر لكل جزء</span>';
+  $('segActs').hidden=!cSegs.length;
+}
+function addSeg(){const v=Math.floor(+toLat($('sSeg').value));if(!v||v<1)return;cSegs.push(v);$('sSeg').value='';$('sSeg').focus();lastSplit='custom';drawSegTags();splitPrev()}
+$('addSeg').onclick=addSeg;
+$('sSeg').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addSeg()}});
+$('segTags').onclick=e=>{const b=e.target.closest('[data-si]');if(b){cSegs.splice(+b.dataset.si,1);lastSplit='custom';drawSegTags();splitPrev()}};
+$('clearSegs').onclick=()=>{cSegs=[];drawSegTags();splitPrev()};
 $('sFit').onclick=()=>{const c=customCalc(1e9);if(c.sum){$('fTarget').value=c.sum;lastSplit='custom';drawAlerts();splitPrev()}};$('applyEvery').onclick=()=>applySplit('every');
-[['sParts','parts'],['sEvery','every'],['sCustom','custom']].forEach(([id,k])=>$(id).addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();applySplit(k)}}));
+[['sParts','parts'],['sEvery','every']].forEach(([id,k])=>$(id).addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();applySplit(k)}}));
 $('presets').onclick=e=>{const b=e.target.closest('[data-n]');if(b){$('fTarget').value=b.dataset.n;drawAlerts()}};
 $('fColors').onclick=e=>{const b=e.target.closest('[data-c]');if(b){fColor=b.dataset.c;$('fColors').querySelectorAll('.sw-c').forEach(x=>x.setAttribute('aria-pressed',x.dataset.c===fColor))}};
 function addAlert(){
