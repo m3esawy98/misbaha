@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f5efe4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b2f2c" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="مسبحتي">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
+<title>مسبحتي</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=El+Messiri:wght@500;700&family=Readex+Pro:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: هادئ وروحاني لكن حيّ ومبهج
+   IDEA: حبات مسبحة حقيقية تلتف حول عدّاد كبير تضغط عليه
+   PICTURE: حلقة تقدّم كبيرة بحبات مضيئة وعلامات التنبيه عليها
+   COLOUR and TYPE: زمردي عميق ورملي، ولكل ذكر لون مميز؛ El Messiri للعناوين و Readex Pro للنص
+   LAYOUT: شريط الأذكار بالأعلى، العدّاد في المنتصف، ثم أهداف اليوم والأسبوع */
+:root{color-scheme:light dark;
+--bg:light-dark(#f5efe4,#0b2f2c);--bg2:light-dark(#ebe2d2,#0f3b37);--card:light-dark(#fffaf2,#134440);
+--ink:light-dark(#10302c,#f3ede2);--mute:light-dark(#5f716c,#a9bdb7);--line:light-dark(#dcd1bf,#235a54);
+--acc:#ff7a59}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Readex Pro",Tahoma,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px;border-radius:12px}
+.wrap{max-width:1080px;margin:0 auto;padding:clamp(16px,3vw,32px) max(4vw,14px) 48px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font:700 clamp(30px,5vw,44px)/1.05 "El Messiri",serif;margin:0}
+.date{color:var(--mute);font-size:14px}
+.sum{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 16px;font-size:14px;white-space:nowrap}
+.sum b{color:var(--acc)}
+.ztext{font:400 clamp(18px,2.4vw,22px)/2 Amiri,"Readex Pro",serif;white-space:pre-line;max-height:9.5em;overflow:auto;margin:8px auto 0;max-width:40em;position:relative;padding:4px 10px;border-radius:14px;background:color-mix(in srgb,var(--c) 8%,transparent)}
+.prs{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:12px 0 2px;position:relative}
+.pr{min-height:44px;padding:4px 12px;border-radius:14px;background:var(--bg2);border:1.5px solid var(--line);font-size:14px;display:flex;flex-direction:column;align-items:center;line-height:1.25;min-width:64px}
+.pr small{font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
+.pr[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#fff}.pr[aria-pressed=true] small{color:#fffc}
+.pr.ok small{color:var(--c);font-weight:600}.pr.ok[aria-pressed=true] small{color:#fff}
+.dots{display:inline-flex;gap:3px;margin-inline-start:6px;vertical-align:middle}.dots i{width:7px;height:7px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--c)}
+/* chips */
+.bar{display:flex;align-items:center;gap:8px;margin:20px 0 8px}
+.chips{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 10px;flex:1;scrollbar-width:thin}
+.chip{flex:none;scroll-snap-align:start;display:flex;align-items:center;gap:10px;min-height:52px;padding:6px 16px 6px 8px;border-radius:999px;background:var(--card);border:1.5px solid var(--line);transition:.2s}
+.chip[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#fff;box-shadow:0 6px 18px -6px var(--c)}
+.chip svg{width:36px;height:36px;flex:none}
+.chip .t{font-size:15px;white-space:nowrap;max-width:14em;overflow:hidden;text-overflow:ellipsis}
+.chip .n{font-size:12px;opacity:.8;display:block;line-height:1.2}
+.add{flex:none;width:48px;height:48px;border-radius:50%;background:var(--acc);color:#fff;font-size:28px;line-height:1;box-shadow:0 6px 18px -6px var(--acc)}
+/* counter */
+.stage{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:24px;align-items:start;margin-top:8px}
+.main{background:var(--card);border:1px solid var(--line);border-radius:28px;padding:clamp(16px,3vw,28px);text-align:center;position:relative;overflow:hidden}
+.main::before{content:"";position:absolute;inset:-40% -20% auto;height:70%;background:radial-gradient(closest-side,color-mix(in srgb,var(--c) 22%,transparent),transparent);pointer-events:none}
+.zname{font:700 clamp(26px,4.4vw,40px)/1.25 "El Messiri",serif;margin:4px 0 2px;text-wrap:balance;position:relative}
+.zmeta{color:var(--mute);font-size:14px;position:relative}
+.ring{position:relative;display:block;width:min(80vw,360px);aspect-ratio:1;margin:14px auto 8px;border-radius:50%;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.ring svg{width:100%;height:100%;overflow:visible}
+.ring .center{position:absolute;inset:0;display:grid;place-content:center;pointer-events:none}
+.cnt{font:700 clamp(64px,13vw,96px)/1 "Readex Pro",sans-serif;font-variant-numeric:tabular-nums}
+.of{color:var(--mute);font-size:15px}
+.hint{font-size:13px;color:var(--mute);margin-top:4px}
+.ring:active .disc{transform:scale(.97)}
+.disc{transition:transform .08s;transform-origin:150px 150px}
+.pulse{animation:pl .45s ease-out}
+@keyframes pl{0%{transform:scale(1)}40%{transform:scale(1.04)}100%{transform:scale(1)}}
+.acts{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;position:relative}
+.btn{min-height:44px;padding:8px 18px;border-radius:14px;background:var(--bg2);border:1px solid var(--line);font-size:15px;display:inline-flex;align-items:center;gap:6px}
+.btn.pri{background:var(--c);border-color:var(--c);color:#fff}
+.btn.danger{color:#d9483b}
+.nav{position:absolute;top:50%;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--bg2);border:1px solid var(--line);font-size:22px;transform:translateY(-50%)}
+.nav.prev{right:10px}.nav.next{left:10px}
+/* side */
+.side{display:grid;gap:18px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:18px 18px 12px}
+.panel h2{font:700 22px/1.2 "El Messiri",serif;margin:0 0 10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.goal{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;width:100%;text-align:start;padding:10px 8px;border-radius:14px}
+.goal:hover,.goal.on{background:var(--bg2)}
+.goal .gn{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.goal .gv{font-size:13px;color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums}
+.track{grid-column:1/-1;height:8px;border-radius:9px;background:var(--bg2);overflow:hidden}
+.goal.on .track{background:var(--bg)}
+.fill{height:100%;border-radius:9px;background:var(--c);transition:width .3s}
+.done .gn::after{content:" ✓";color:var(--c);font-weight:600}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;align-items:end;height:120px;padding-top:6px}
+.day{display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end;font-size:12px;color:var(--mute)}
+.col{width:100%;max-width:30px;border-radius:8px 8px 4px 4px;background:var(--bg2);position:relative;flex:1;display:flex;align-items:flex-end;overflow:hidden}
+.col i{display:block;width:100%;background:linear-gradient(var(--acc),#f2b33d);border-radius:8px 8px 0 0}
+.day.today{color:var(--ink);font-weight:600}
+.toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;font-size:15px;cursor:pointer}
+.sw{appearance:none;width:48px;height:28px;border-radius:99px;background:var(--line);position:relative;flex:none;cursor:pointer;transition:.2s;margin:0}
+.sw::after{content:"";position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px #0004}
+.sw:checked{background:var(--acc)}.sw:checked::after{right:23px}
+/* modal */
+.ov{position:fixed;inset:0;background:#0009;display:none;place-items:center;padding:14px;z-index:9}
+.ov.show{display:grid}
+.modal{background:var(--card);color:var(--ink);width:min(520px,100%);max-height:92vh;overflow:auto;border-radius:24px;padding:22px}
+.modal h3{font:700 24px/1.2 "El Messiri",serif;margin:0 0 14px}
+.f{display:grid;gap:6px;margin-bottom:14px}
+.f>span{font-size:14px;color:var(--mute)}
+.in{width:100%;min-height:46px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);padding:8px 12px;font-size:16px}
+.in:focus{border-color:var(--acc);outline:0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pill{min-height:36px;padding:4px 12px;border-radius:99px;background:var(--bg2);border:1px solid var(--line);font-size:14px}
+.tag{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:4px 6px 4px 12px;border-radius:99px;background:var(--acc);color:#fff;font-size:14px;font-variant-numeric:tabular-nums}
+.tag button{width:26px;height:26px;border-radius:50%;background:#fff3;color:#fff}
+.sws{display:flex;gap:10px}
+.sw-c{width:40px;height:40px;border-radius:50%;background:var(--c);border:3px solid transparent}
+.sw-c[aria-pressed=true]{border-color:var(--ink)}
+.mfoot{display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap;margin-top:8px}
+.toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,120px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:16px;display:flex;gap:12px;align-items:center;transition:.35s;z-index:10;max-width:92vw;font-size:15px}
+.toast.show{transform:translate(-50%,0)}
+.toast button{color:var(--acc);font-weight:600;white-space:nowrap}
+.split{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:12px;display:grid;gap:10px;font-size:15px}
+.split b{font:700 16px "El Messiri",serif}
+.in.sm{width:86px;flex:none;text-align:center;min-height:42px}
+[hidden]{display:none!important}
+.segs{display:flex;height:26px;border-radius:9px;overflow:hidden;gap:2px;direction:rtl}
+.segs span{display:grid;place-items:center;font-size:12px;color:#fff;background:var(--acc);white-space:nowrap;overflow:hidden}
+.segs span:nth-child(even){background:#f2b33d}.segs span.rest{background:var(--line);color:var(--ink)}
+.in.wide{flex:1 1 180px;min-height:42px}
+.chk{display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer}.chk input{width:20px;height:20px;accent-color:var(--acc)}
+.err{color:#d9483b;font-size:13px;min-height:1em}
+@media(max-width:820px){.stage{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){.nav{top:auto;bottom:auto;position:static;transform:none}.navrow{display:flex;justify-content:center;gap:12px;margin-top:10px}}
+@media(min-width:481px){.navrow{display:contents}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div><h1>مسبحتي</h1><div class="date" id="date"></div></div>
+    <div class="sum" id="sum"></div>
+  </header>
+
+  <div class="bar">
+    <div class="chips" id="chips" role="toolbar" aria-label="الأذكار"></div>
+    <button class="add" id="addBtn" aria-label="إضافة ذكر جديد">+</button>
+  </div>
+
+  <div class="stage">
+    <section class="main" id="main">
+      <div class="zname" id="zname"></div>
+      <div class="ztext" id="ztext" hidden></div>
+      <div class="prs" id="prs" role="group" aria-label="اختر الصلاة" hidden></div>
+      <div class="zmeta" id="zmeta"></div>
+      <button class="ring" id="ring" aria-label="اضغط للتسبيح">
+        <svg viewBox="0 0 300 300" id="ringSvg"></svg>
+        <div class="center"><div class="cnt" id="cnt">0</div><div class="of" id="of"></div><div class="hint">اضغط هنا أو زر المسافة</div></div>
+      </button>
+      <div class="navrow">
+        <button class="nav prev" id="prev" aria-label="الذكر السابق"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button class="nav next" id="next" aria-label="الذكر التالي"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      </div>
+      <div class="acts">
+        <button class="btn" id="undo">↶ تراجع</button>
+        <button class="btn" id="reset">⟲ تصفير</button>
+        <button class="btn" id="splitBtn">✂ التقسيم</button>
+        <button class="btn pri" id="edit">✎ تعديل الهدف</button>
+      </div>
+    </section>
+
+    <aside class="side">
+      <div class="panel">
+        <h2>أهداف اليوم <span class="date" id="pct"></span></h2>
+        <div id="goals"></div>
+      </div>
+      <div class="panel">
+        <h2>آخر ٧ أيام</h2>
+        <div class="week" id="week"></div>
+        <div class="date" style="margin-top:8px">نسبة الإنجاز في كل يوم</div>
+      </div>
+      <div class="panel">
+        <h2>الإعدادات</h2>
+        <label class="toggle">الانتقال تلقائياً للذكر التالي عند الإكمال<input type="checkbox" class="sw" id="autoNext"></label>
+        <label class="toggle">اهتزاز خفيف مع كل تسبيحة<input type="checkbox" class="sw" id="tick"></label>
+        <label class="toggle">صوت خفيف مع كل تسبيحة<input type="checkbox" class="sw" id="tickSnd"></label>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="mt">
+  <form class="modal" id="form">
+    <h3 id="mt">ذكر جديد</h3>
+    <label class="f"><span>نص الذكر</span><input class="in" id="fName" maxlength="80" required placeholder="مثال: سبحان الله وبحمده"></label>
+    <label class="f"><span>النص الكامل (اختياري — يظهر تحت الاسم)</span><textarea class="in" id="fText" rows="3" maxlength="3000" style="line-height:1.8;resize:vertical"></textarea></label>
+    <label class="toggle" style="margin:-4px 0 10px">كرّره للخمس صلوات (عدّاد منفصل لكل صلاة)<input type="checkbox" class="sw" id="fPer"></label>
+    <label class="f"><span id="fTargetLbl">العدد المطلوب يومياً</span><input class="in" id="fTarget" type="number" inputmode="numeric" min="1" max="100000" required></label>
+    <div class="row" style="margin:-6px 0 14px" id="presets"></div>
+    <div class="f"><span>نقاط التنبيه (عند الوصول لهذه الأعداد)</span>
+      <div class="row"><input class="in" id="fAlert" type="number" inputmode="numeric" min="1" placeholder="مثلاً 33" style="flex:1"><button type="button" class="btn" id="addAlert">إضافة</button></div>
+      <div class="row" id="alertQuick"></div>
+      <div class="split" id="split">
+        <b>قسّم بنفسك</b>
+        <div class="row"><span>قسّم الهدف إلى</span><input class="in sm" id="sParts" type="number" inputmode="numeric" min="2" value="3"><span>أجزاء متساوية</span><button type="button" class="btn" id="applyParts">تطبيق</button></div>
+        <div class="row"><span>أو نبّهني كل</span><input class="in sm" id="sEvery" type="number" inputmode="numeric" min="1" value="10"><span>تسبيحة</span><button type="button" class="btn" id="applyEvery">تطبيق</button></div>
+        <div class="row"><span>أو بأجزاء مختلفة</span><input class="in wide" id="sCustom" inputmode="numeric" placeholder="مثلاً: 10 + 25 + 40"><button type="button" class="btn" id="applyCustom">تطبيق</button></div>
+        <div class="segs" id="sSegs" hidden></div>
+        <button type="button" class="pill" id="sFit" hidden></button>
+        <label class="chk"><input type="checkbox" id="sKeep">أضِف على التنبيهات الحالية بدل ما تستبدلها</label>
+        <div class="date" id="sPrev"></div>
+      </div>
+      <div class="row" id="alertTags"></div>
+      <div class="err" id="err"></div>
+    </div>
+    <label class="toggle">تنبيه بالصوت<input type="checkbox" class="sw" id="fSound"></label>
+    <label class="toggle">تنبيه بالاهتزاز<input type="checkbox" class="sw" id="fVib"></label>
+    <div class="f" style="margin-top:8px"><span>اللون</span><div class="sws" id="fColors"></div></div>
+    <div class="mfoot">
+      <div class="row"><button type="submit" class="btn pri" id="save">حفظ</button><button type="button" class="btn" id="cancel">إلغاء</button></div>
+      <button type="button" class="btn danger" id="del">حذف الذكر</button>
+    </div>
+  </form>
+</div>
+
+<div class="toast" id="toast" role="status"><span id="tmsg"></span><button id="tbtn"></button></div>
+
+<script>
+{
+const COLORS=['#ff7a59','#f2b33d','#2ec4b6','#ef5d8a','#4ea8de','#8bc34a'];
+const KEY='misbaha-v1';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ar=n=>Number(n).toLocaleString('ar-EG');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const uid=()=>Math.random().toString(36).slice(2,9);
+
+const defaults=()=>({
+  azkar:[
+    {id:'a1',name:'سبحان الله',target:33,alerts:[11,22],sound:true,vib:true,color:COLORS[2]},
+    {id:'a2',name:'الحمد لله',target:33,alerts:[11,22],sound:true,vib:true,color:COLORS[1]},
+    {id:'a3',name:'الله أكبر',target:34,alerts:[11,22],sound:true,vib:true,color:COLORS[0]},
+    {id:'a4',name:'أستغفر الله',target:100,alerts:[25,50,75],sound:true,vib:true,color:COLORS[4]},
+    {id:'a5',name:'لا إله إلا الله وحده لا شريك له',target:100,alerts:[50],sound:true,vib:true,color:COLORS[3]},
+    {id:'a6',name:'اللهم صلِّ وسلم على نبينا محمد',target:100,alerts:[33,66],sound:true,vib:true,color:COLORS[5]}
+  ],
+  cur:'a1',day:today(),counts:{},history:{},autoNext:true,tick:true,tickSnd:false
+});
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!Array.isArray(S.azkar)||!S.azkar.length)S=defaults();
+const PRAYERS=[['fajr','الفجر'],['dhuhr','الظهر'],['asr','العصر'],['maghrib','المغرب'],['isha','العشاء']];
+/* إزالة مجموعات الصلوات اللي اتضافت تلقائياً في النسخة السابقة */
+if(S.prayersAdded){S.azkar=S.azkar.filter(z=>!/^(fajr|dhuhr|asr|maghrib|isha)-\d+$/.test(z.id));delete S.prayersAdded;delete S.grp;if(!S.azkar.length)S.azkar=defaults().azkar;if(!S.azkar.some(z=>z.id===S.cur))S.cur=S.azkar[0].id}
+S.azkar.forEach(z=>{delete z.group;if(z.text==null)z.text=''});
+S.pp=S.pp||{};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+function rollover(){
+  const t=today();
+  if(S.day!==t){
+    S.history[S.day]=unitStat();
+    const keys=Object.keys(S.history).sort();while(keys.length>60)delete S.history[keys.shift()];
+    S.counts={};S.pp={};S.day=t;save();
+  }
+}
+const cur=()=>S.azkar.find(z=>z.id===S.cur)||S.azkar[0];
+const pc=(z,p)=>S.counts[z.id+'@'+p]||0;
+const curPr=z=>{if(S.pp[z.id])return S.pp[z.id];const f=PRAYERS.find(([p])=>pc(z,p)<z.target);return f?f[0]:PRAYERS[4][0]};
+const kz=z=>z.perPrayer?z.id+'@'+curPr(z):z.id;
+const cnt=z=>S.counts[kz(z)]||0;
+/* التقدم الكلي للذكر (للصلوات: مجموع الخمسة) */
+const prog=z=>{if(!z.perPrayer){const c=cnt(z);return{c,t:z.target,done:c>=z.target,units:1,du:c>=z.target?1:0}}
+  const ds=PRAYERS.filter(([p])=>pc(z,p)>=z.target).length;
+  return{c:PRAYERS.reduce((a,[p])=>a+Math.min(pc(z,p),z.target),0),t:z.target*5,done:ds===5,units:5,du:ds}};
+const doneCount=()=>S.azkar.filter(z=>prog(z).done).length;
+const unitStat=()=>S.azkar.reduce((a,z)=>{const p=prog(z);a.d+=p.du;a.t+=p.units;return a},{d:0,t:0});
+
+/* audio + vibration */
+let ac;
+function tone(f,start,dur,vol){
+  try{
+    ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+    if(ac.state==='suspended')ac.resume();
+    const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+start;
+    o.type='sine';o.frequency.value=f;
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+    o.connect(g).connect(ac.destination);o.start(t);o.stop(t+dur+.05);
+  }catch(e){}
+}
+const vib=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+const sndTick=()=>tone(1400,0,.05,.08);
+const sndAlert=()=>{tone(880,0,.18,.3);tone(1175,.18,.25,.3)};
+const sndDone=()=>{[784,988,1175,1568].forEach((f,i)=>tone(f,i*.13,.5,.28))};
+
+/* render */
+function ringSvg(z){
+  const c=cnt(z),T=z.target,p=Math.min(c/T,1),R=118,C=2*Math.PI*R;
+  const N=33,lit=c>=T?N:Math.floor((c%T)/T*N);
+  let beads='';
+  for(let i=0;i<N;i++){
+    const a=(i/N)*2*Math.PI-Math.PI/2,x=150+142*Math.cos(a),y=150+142*Math.sin(a),on=i<lit;
+    beads+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${on?7:5.5}" fill="${on?z.color:'var(--line)'}" ${on?`stroke="#fff6" stroke-width="1.5"`:''}/>`;
+  }
+  const marks=z.alerts.filter(a=>a<T).map(a=>{const an=(a/T)*2*Math.PI-Math.PI/2;const x=150+R*Math.cos(an),y=150+R*Math.sin(an);const hit=c>=a;
+    return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="7" fill="${hit?'#fff':'var(--card)'}" stroke="${z.color}" stroke-width="3"/>`}).join('');
+  return `<defs><radialGradient id="dg" cx="50%" cy="35%" r="70%"><stop offset="0" stop-color="color-mix(in srgb, ${z.color} 18%, var(--card))"/><stop offset="1" stop-color="var(--card)"/></radialGradient></defs>
+  ${beads}
+  <g class="disc"><circle cx="150" cy="150" r="104" fill="url(#dg)" stroke="var(--line)"/></g>
+  <circle cx="150" cy="150" r="${R}" fill="none" stroke="var(--bg2)" stroke-width="12"/>
+  <circle cx="150" cy="150" r="${R}" fill="none" stroke="${z.color}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${(C*p).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 150 150) scale(1 1)" style="transition:stroke-dasharray .25s"/>
+  ${marks}`;
+}
+function miniRing(z){
+  const g=prog(z),p=Math.min(g.c/g.t,1),C=2*Math.PI*14;
+  return `<svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="14" fill="none" stroke="currentColor" stroke-opacity=".2" stroke-width="4"/><circle cx="18" cy="18" r="14" fill="none" stroke="${p>=1?'currentColor':z.color}" stroke-width="4" stroke-linecap="round" stroke-dasharray="${C*p} ${C}" transform="rotate(-90 18 18)"/>${p>=1?'<path d="M12 18.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>':''}</svg>`;
+}
+function render(){
+  const z=cur();
+  document.documentElement.style.setProperty('--c',z.color);
+  $('date').textContent=new Date().toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'});
+  $('sum').innerHTML=`أنجزت <b>${ar(doneCount())}</b> من ${ar(S.azkar.length)} أهداف اليوم`;
+  $('chips').innerHTML=S.azkar.map(x=>`<button class="chip" style="--c:${x.color}" data-id="${esc(x.id)}" aria-pressed="${x.id===z.id}">${miniRing(x)}<span><span class="t">${esc(x.name)}</span><span class="n">${x.perPrayer?`${ar(prog(x).du)} / ٥ صلوات`:`${ar(cnt(x))} / ${ar(x.target)}`}</span></span></button>`).join('');
+  $('zname').textContent=z.name;
+  $('ztext').textContent=z.text||'';$('ztext').hidden=!z.text;
+  $('prs').hidden=!z.perPrayer;
+  if(z.perPrayer){const cp=curPr(z);$('prs').innerHTML=PRAYERS.map(([p,n])=>{const c=pc(z,p),ok=c>=z.target;return `<button class="pr ${ok?'ok':''}" data-p="${p}" aria-pressed="${p===cp}">${n}<small>${ok?'✓ تم':ar(c)+' / '+ar(z.target)}</small></button>`}).join('')}
+  const left=z.target-cnt(z);
+  const pn=z.perPrayer?' — '+PRAYERS.find(([p])=>p===curPr(z))[1]:'';
+  $('zmeta').textContent=left>0?`باقي ${ar(left)} للوصول للهدف${pn}`:`ما شاء الله، اكتمل الهدف${pn}`;
+  $('ringSvg').innerHTML=ringSvg(z);
+  $('cnt').textContent=ar(cnt(z));
+  $('of').textContent='من '+ar(z.target);
+  const tot=S.azkar.reduce((a,x)=>a+prog(x).c,0),all=S.azkar.reduce((a,x)=>a+prog(x).t,0);
+  $('pct').textContent=ar(Math.round(tot/all*100))+'٪';
+  $('goals').innerHTML=S.azkar.map(x=>{const g=prog(x);
+    const gv=x.perPrayer?`<span class="dots">${PRAYERS.map(([p])=>`<i class="${pc(x,p)>=x.target?'on':''}"></i>`).join('')}</span> ${ar(g.du)}/٥`:`${ar(g.c)} / ${ar(g.t)}`;
+    return `<button class="goal ${x.id===z.id?'on':''} ${g.done?'done':''}" style="--c:${x.color}" data-id="${esc(x.id)}"><span class="gn">${esc(x.name)}</span><span class="gv">${gv}</span><span class="track"><span class="fill" style="display:block;width:${Math.min(g.c/g.t*100,100)}%"></span></span></button>`}).join('');
+  const days=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+    let h=i===0?unitStat():S.history[k];if(typeof h==='number')h={d:h,t:S.azkar.length};
+    const v=h&&h.t?Math.min(Math.round(h.d/h.t*100),100):0;days.push({lbl:d.toLocaleDateString('ar-EG',{weekday:'short'}),v})}
+  $('week').innerHTML=days.map((d,i)=>`<div class="day ${i===6?'today':''}" title="${ar(d.v)}٪"><span>${ar(d.v)}٪</span><div class="col"><i style="height:${d.v}%"></i></div><span>${esc(d.lbl)}</span></div>`).join('');
+  $('autoNext').checked=!!S.autoNext;$('tick').checked=!!S.tick;$('tickSnd').checked=!!S.tickSnd;
+  const ch=$('chips').querySelector('[aria-pressed=true]');if(ch)ch.scrollIntoView({block:'nearest',inline:'nearest'});
+}
+
+/* counting */
+let toastT;
+function toast(msg,btn,fn){
+  $('tmsg').textContent=msg;$('tbtn').textContent=btn||'';$('tbtn').style.display=btn?'':'none';$('tbtn').onclick=()=>{fn&&fn();$('toast').classList.remove('show')};
+  $('toast').classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>$('toast').classList.remove('show'),3500);
+}
+function nextUnfinished(){const i=S.azkar.indexOf(cur());for(let k=1;k<S.azkar.length;k++){const z=S.azkar[(i+k)%S.azkar.length];if(!z.perPrayer&&!prog(z).done)return z}return null}
+function tap(){
+  rollover();
+  const z=cur(),c=cnt(z)+1;S.counts[kz(z)]=c;if(z.perPrayer)S.pp[z.id]=curPr(z);save();
+  const ring=$('ring');
+  if(c===z.target){
+    if(z.sound)sndDone();if(z.vib)vib([120,80,120,80,300]);
+    ring.classList.remove('pulse');void ring.offsetWidth;ring.classList.add('pulse');
+    const n=nextUnfinished();
+    if(z.perPrayer){const pn=PRAYERS.find(([p])=>p===curPr(z))[1],ds=prog(z).du;
+      toast(ds===5?`ما شاء الله! أكملت «${z.name}» للخمس صلوات — تقبّل الله`:`اكتمل «${z.name}» لصلاة ${pn} — تقبّل الله (${ar(ds)} من ٥)`);}
+    else if(n&&S.autoNext){setTimeout(()=>{S.cur=n.id;save();render()},900);toast(`اكتمل «${z.name}» — ننتقل إلى «${n.name}»`)}
+    else if(n)toast(`اكتمل «${z.name}»`,'التالي',()=>{S.cur=n.id;save();render()});
+    else toast('ما شاء الله! أكملت كل أهداف اليوم');
+  }else if(z.alerts.includes(c)){
+    if(z.sound)sndAlert();if(z.vib)vib([200,90,200]);
+    ring.classList.remove('pulse');void ring.offsetWidth;ring.classList.add('pulse');
+    toast(`وصلت إلى ${ar(c)} من «${z.name}»`);
+  }else{
+    if(S.tick)vib(15);if(S.tickSnd)sndTick();
+  }
+  render();
+}
+$('ring').addEventListener('click',tap);
+document.addEventListener('keydown',e=>{
+  if($('ov').classList.contains('show')){if(e.key==='Escape')closeM();return}
+  if(e.target.tagName==='INPUT'||e.target.tagName==='BUTTON'&&(e.code==='Space'||e.key==='Enter'))return;
+  if(e.code==='Space'||e.key==='Enter'&&e.target===document.body){e.preventDefault();tap()}
+  if(e.key==='ArrowLeft')go(1);if(e.key==='ArrowRight')go(-1);
+});
+function go(d){const i=S.azkar.indexOf(cur());S.cur=S.azkar[(i+d+S.azkar.length)%S.azkar.length].id;save();render()}
+$('next').onclick=()=>go(1);$('prev').onclick=()=>go(-1);
+let sx=null;
+$('main').addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});
+$('main').addEventListener('touchend',e=>{if(sx==null)return;const dx=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)>70)go(dx>0?1:-1)});
+const pick=e=>{const b=e.target.closest('[data-id]');if(b){S.cur=b.dataset.id;save();render()}};
+$('chips').onclick=pick;$('goals').onclick=pick;
+$('prs').onclick=e=>{const b=e.target.closest('[data-p]');if(b){S.pp[cur().id]=b.dataset.p;save();render()}};
+$('undo').onclick=()=>{const z=cur();if(cnt(z)>0){S.counts[kz(z)]=cnt(z)-1;save();render()}};
+let resetArm=0;
+$('reset').onclick=()=>{
+  if(Date.now()-resetArm<3000){S.counts[kz(cur())]=0;save();render();$('reset').textContent='⟲ تصفير';resetArm=0;return}
+  resetArm=Date.now();$('reset').textContent='اضغط مرة أخرى للتأكيد';setTimeout(()=>{$('reset').textContent='⟲ تصفير'},3000);
+};
+['autoNext','tick','tickSnd'].forEach(k=>$(k).onchange=e=>{S[k]=e.target.checked;save()});
+
+/* editor */
+let editing=null,fAlerts=[],fColor=COLORS[0],delArm=0;
+function drawAlerts(){
+  const T=+$('fTarget').value||0;
+  fAlerts=[...new Set(fAlerts)].filter(a=>a>0).sort((a,b)=>a-b);
+  $('alertTags').innerHTML=fAlerts.map(a=>`<span class="tag" style="${T&&a>=T?'opacity:.5':''}">${ar(a)}<button type="button" data-a="${a}" aria-label="حذف ${a}">×</button></span>`).join('')+(T?`<span class="tag" style="background:#2ec4b6;color:#fff;padding-inline-end:12px">${ar(T)} إكمال الهدف</span>`:'')+(fAlerts.length?'':'<span class="date">لا توجد تنبيهات وسطية — هيتم التنبيه عند إكمال الهدف بس</span>');
+  const q=[];if(T>=4){[2,3,4].forEach(p=>{if(T%p===0||p===4)q.push(p)})}
+  $('alertQuick').innerHTML=T>=4?`<span class="date">تقسيم سريع:</span>`+[2,3,4].map(p=>`<button type="button" class="pill" data-split="${p}">${p===2?'النصف':p===3?'كل الثلث':'كل الربع'}</button>`).join('')+(T>33?`<button type="button" class="pill" data-every="33">كل ٣٣</button>`:'')+`<button type="button" class="pill" data-every="10">كل ١٠</button>`:'';
+}
+function openM(z){
+  editing=z||null;
+  $('mt').textContent=z?'تعديل الذكر':'ذكر جديد';
+  $('fName').value=z?z.name:'';$('fText').value=z?(z.text||''):'';$('fPer').checked=!!(z&&z.perPrayer);perLbl();$('fTarget').value=z?z.target:33;
+  fAlerts=z?[...z.alerts]:[];$('fSound').checked=z?z.sound:true;$('fVib').checked=z?z.vib:true;
+  fColor=z?z.color:COLORS[S.azkar.length%COLORS.length];
+  $('del').style.display=z&&S.azkar.length>1?'':'none';$('del').textContent='حذف الذكر';delArm=0;
+  $('presets').innerHTML=[33,34,99,100,500,1000].map(n=>`<button type="button" class="pill" data-n="${n}">${ar(n)}</button>`).join('');
+  $('fColors').innerHTML=COLORS.map(c=>`<button type="button" class="sw-c" style="--c:${c}" data-c="${c}" aria-label="لون" aria-pressed="${c===fColor}"></button>`).join('');
+  $('err').textContent='';$('sKeep').checked=false;$('sCustom').value='';drawAlerts();lastSplit='parts';splitPrev();
+  $('ov').classList.add('show');setTimeout(()=>$('fName').focus(),50);
+}
+const perLbl=()=>{$('fTargetLbl').textContent=$('fPer').checked?'العدد المطلوب بعد كل صلاة':'العدد المطلوب يومياً'};
+$('fPer').onchange=perLbl;
+const closeM=()=>$('ov').classList.remove('show');
+$('addBtn').onclick=()=>openM(null);
+$('splitBtn').onclick=()=>{openM(cur());setTimeout(()=>{$('split').scrollIntoView({block:'center'});$('sParts').focus()},80)};$('edit').onclick=()=>openM(cur());$('cancel').onclick=closeM;
+$('ov').onclick=e=>{if(e.target===$('ov'))closeM()};
+$('fTarget').oninput=()=>{drawAlerts();splitPrev()};
+const byParts=(T,p)=>{const r=[];for(let i=1;i<p;i++)r.push(Math.round(T*i/p));return r};
+const byEvery=(T,x)=>{const r=[];for(let a=x;a<T;a+=x)r.push(a);return r};
+const fmtList=l=>l.length?(l.slice(0,12).map(ar).join('، ')+(l.length>12?` … (${ar(l.length)} تنبيه)`:'')):'لا توجد نقاط';
+let lastSplit='parts';
+const toLat=t=>String(t).replace(/[٠-٩]/g,d=>d.charCodeAt(0)-1632).replace(/[۰-۹]/g,d=>d.charCodeAt(0)-1776);
+const parseSegs=t=>toLat(t).split(/[^0-9]+/).filter(Boolean).map(Number).filter(n=>n>0);
+function customCalc(T){
+  const parts=parseSegs($('sCustom').value);if(!parts.length)return{err:'اكتب أحجام الأجزاء، مثلاً: 10 + 25 + 40'};
+  const sum=parts.reduce((a,b)=>a+b,0);const pts=[];let acc=0;
+  for(const n of parts){acc+=n;if(acc<T)pts.push(acc)}
+  return{parts,sum,pts,over:sum>T};
+}
+function drawSegs(T,c){
+  const box=$('sSegs'),fit=$('sFit');
+  if(!c||!c.parts||!T){box.hidden=true;fit.hidden=true;return}
+  const segs=[];let acc=0;
+  for(const n of c.parts){if(acc>=T)break;const v=Math.min(n,T-acc);segs.push(v);acc+=v}
+  const rest=T-acc;
+  box.innerHTML=segs.map(v=>`<span style="flex:${v}" title="${ar(v)}">${ar(v)}</span>`).join('')+(rest>0?`<span class="rest" style="flex:${rest}" title="الباقي">${ar(rest)}</span>`:'');
+  box.hidden=false;
+  if(c.sum!==T){fit.hidden=false;fit.textContent=`خلّي العدد المطلوب = مجموع الأجزاء (${ar(c.sum)})`}else fit.hidden=true;
+}
+function splitPrev(){
+  const T=Math.floor(+$('fTarget').value)||0,p=Math.floor(+$('sParts').value),x=Math.floor(+$('sEvery').value);
+  if(!T){$('sPrev').textContent='';drawSegs(0);return}
+  if(lastSplit==='custom'){
+    const c=customCalc(T);drawSegs(T,c);
+    if(c.err){$('sPrev').textContent=c.err;return}
+    let m='معاينة: التنبيه عند '+fmtList(c.pts)+`، ثم ${ar(T)} (إكمال الهدف)`;
+    if(c.over)m+=` — المجموع ${ar(c.sum)} أكبر من الهدف، الزيادة هتتشال`;
+    else if(c.sum<T)m+=` — والباقي ${ar(T-c.sum)} لحد الإكمال`;
+    $('sPrev').textContent=m;return;
+  }
+  drawSegs(0);
+  const l=lastSplit==='parts'?(p>=2&&p<=T?byParts(T,p):null):(x>=1&&x<T?byEvery(T,x):null);
+  $('sPrev').textContent=l?'معاينة: التنبيه عند '+fmtList(l)+`، ثم ${ar(T)} (إكمال الهدف)`:(lastSplit==='parts'?'عدد الأجزاء لازم يكون من ٢ لحد '+ar(T):'الرقم لازم يكون أقل من '+ar(T));
+}
+$('sParts').oninput=()=>{lastSplit='parts';splitPrev()};$('sParts').onfocus=$('sParts').oninput;
+$('sEvery').oninput=()=>{lastSplit='every';splitPrev()};$('sEvery').onfocus=$('sEvery').oninput;
+function applySplit(kind){
+  const T=Math.floor(+$('fTarget').value)||0,p=Math.floor(+$('sParts').value),x=Math.floor(+$('sEvery').value);
+  lastSplit=kind;
+  if(kind==='custom'){const c=customCalc(T);if(c.err||!c.pts.length){splitPrev();if(!c.err)$('sPrev').textContent='مفيش نقاط أقل من الهدف';return}
+    fAlerts=$('sKeep').checked?fAlerts.concat(c.pts):c.pts;$('err').textContent='';drawAlerts();splitPrev();return}
+  if(kind==='parts'&&!(p>=2&&p<=T)){splitPrev();return}
+  if(kind==='every'&&!(x>=1&&x<T)){splitPrev();return}
+  const l=kind==='parts'?byParts(T,p):byEvery(T,x);
+  if(l.length>500){$('sPrev').textContent='عدد التنبيهات كبير جداً، اختار رقم أكبر';return}
+  fAlerts=$('sKeep').checked?fAlerts.concat(l):l;$('err').textContent='';drawAlerts();splitPrev();
+}
+$('applyParts').onclick=()=>applySplit('parts');$('applyCustom').onclick=()=>applySplit('custom');
+$('sCustom').oninput=()=>{lastSplit='custom';splitPrev()};$('sCustom').onfocus=$('sCustom').oninput;
+$('sFit').onclick=()=>{const c=customCalc(1e9);if(c.sum){$('fTarget').value=c.sum;lastSplit='custom';drawAlerts();splitPrev()}};$('applyEvery').onclick=()=>applySplit('every');
+[['sParts','parts'],['sEvery','every'],['sCustom','custom']].forEach(([id,k])=>$(id).addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();applySplit(k)}}));
+$('presets').onclick=e=>{const b=e.target.closest('[data-n]');if(b){$('fTarget').value=b.dataset.n;drawAlerts()}};
+$('fColors').onclick=e=>{const b=e.target.closest('[data-c]');if(b){fColor=b.dataset.c;$('fColors').querySelectorAll('.sw-c').forEach(x=>x.setAttribute('aria-pressed',x.dataset.c===fColor))}};
+function addAlert(){
+  const v=Math.floor(+$('fAlert').value),T=+$('fTarget').value;
+  if(!v||v<1){$('err').textContent='اكتب رقماً صحيحاً';return}
+  if(T&&v>=T){$('err').textContent='نقطة التنبيه لازم تكون أقل من العدد المطلوب (الإكمال له تنبيه خاص)';return}
+  $('err').textContent='';fAlerts.push(v);$('fAlert').value='';drawAlerts();
+}
+$('addAlert').onclick=addAlert;
+$('fAlert').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addAlert()}});
+$('alertTags').onclick=e=>{const b=e.target.closest('[data-a]');if(b){fAlerts=fAlerts.filter(a=>a!==+b.dataset.a);drawAlerts()}};
+$('alertQuick').onclick=e=>{
+  const T=+$('fTarget').value,b=e.target.closest('button');if(!b||!T)return;
+  if(b.dataset.split){const p=+b.dataset.split;fAlerts=[];for(let i=1;i<p;i++)fAlerts.push(Math.round(T*i/p))}
+  if(b.dataset.every){const s=+b.dataset.every;fAlerts=[];for(let a=s;a<T;a+=s)fAlerts.push(a)}
+  drawAlerts();
+};
+$('form').addEventListener('submit',e=>{
+  e.preventDefault();
+  const name=$('fName').value.trim(),T=Math.floor(+$('fTarget').value);
+  if(!name||!T||T<1){$('err').textContent='اكتب نص الذكر والعدد';return}
+  const data={name,text:$('fText').value.trim(),perPrayer:$('fPer').checked,target:T,alerts:fAlerts.filter(a=>a<T),sound:$('fSound').checked,vib:$('fVib').checked,color:fColor};
+  if(editing)Object.assign(editing,data);else{const z={id:uid(),...data};S.azkar.push(z);S.cur=z.id}
+  save();closeM();render();
+});
+$('del').onclick=()=>{
+  if(!editing)return;
+  if(Date.now()-delArm<3000){S.azkar=S.azkar.filter(z=>z!==editing);delete S.counts[editing.id];S.cur=S.azkar[0].id;save();closeM();render();return}
+  delArm=Date.now();$('del').textContent='اضغط مرة أخرى للتأكيد';
+};
+
+rollover();render();
+setInterval(()=>{const d=S.day;rollover();if(d!==S.day)render()},60000);
+}
+</script>
+<script>
+if('serviceWorker' in navigator&&location.protocol==='https:'){window.addEventListener('load',()=>{navigator.serviceWorker.register('/sw.js').catch(()=>{})})}
+</script>
+</body>
+</html>
