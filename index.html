@@ -70,7 +70,17 @@ h1{font:700 clamp(30px,5vw,44px)/1.05 "El Messiri",serif;margin:0}
 .disc{transition:transform .08s;transform-origin:150px 150px}
 .pulse{animation:pl .45s ease-out}
 @keyframes pl{0%{transform:scale(1)}40%{transform:scale(1.04)}100%{transform:scale(1)}}
-.acts{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;position:relative}
+.acts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;max-width:600px;margin:0 auto;position:relative}
+.act{--k:#4ea8de;min-height:52px;padding:6px 10px;border-radius:16px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:15px;font-weight:600;white-space:nowrap;
+  background:color-mix(in srgb,var(--k) 14%,var(--card));color:color-mix(in srgb,var(--k) 62%,var(--ink));border:1.5px solid color-mix(in srgb,var(--k) 38%,transparent);transition:transform .1s,background .2s,color .2s}
+.act svg{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.act:hover{background:color-mix(in srgb,var(--k) 24%,var(--card))}
+.act:active{transform:scale(.96)}
+.act.undo{--k:#4ea8de}.act.reset{--k:#e5484d}.act.cut{--k:#f2a93b}
+.act.edit{--k:#14a89a;background:var(--k);border-color:var(--k);color:#fff;box-shadow:0 8px 18px -10px var(--k)}
+.act.edit:hover{background:color-mix(in srgb,var(--k) 85%,#000)}
+.act.reset.armed{background:#e5484d;border-color:#e5484d;color:#fff;font-size:13px}
+@media(max-width:480px){.acts{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .btn{min-height:44px;padding:8px 18px;border-radius:14px;background:var(--bg2);border:1px solid var(--line);font-size:15px;display:inline-flex;align-items:center;gap:6px}
 .btn.pri{background:var(--c);border-color:var(--c);color:#fff}
 .btn.danger{color:#d9483b}
@@ -113,6 +123,7 @@ h1{font:700 clamp(30px,5vw,44px)/1.05 "El Messiri",serif;margin:0}
 .sws{display:flex;gap:10px}
 .seg{display:flex;flex-wrap:wrap;gap:4px;background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:4px}
 .seg button{flex:1 1 auto;min-height:42px;padding:6px 12px;border-radius:10px;font-size:14px;white-space:nowrap}
+.vg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.vg button{white-space:normal;line-height:1.3}
 .seg button[aria-checked=true]{background:var(--acc);color:#fff;font-weight:600}
 .sw-c{width:40px;height:40px;border-radius:50%;background:var(--c);border:3px solid transparent}
 .sw-c[aria-pressed=true]{border-color:var(--ink)}
@@ -164,10 +175,10 @@ h1{font:700 clamp(30px,5vw,44px)/1.05 "El Messiri",serif;margin:0}
         <button class="nav next" id="next" aria-label="الذكر التالي"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       </div>
       <div class="acts">
-        <button class="btn" id="undo">↶ تراجع</button>
-        <button class="btn" id="reset">⟲ تصفير</button>
-        <button class="btn" id="splitBtn">✂ التقسيم</button>
-        <button class="btn pri" id="edit">✎ تعديل الهدف</button>
+        <button class="act undo" id="undo"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg><span>تراجع</span></button>
+        <button class="act reset" id="reset"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span class="lb">تصفير</span></button>
+        <button class="act cut" id="splitBtn"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4L8.1 15.9M14.5 14.5L20 20M8.1 8.1L12 12"/></svg><span>التقسيم</span></button>
+        <button class="act edit" id="edit"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg><span>تعديل</span></button>
       </div>
     </section>
 
@@ -184,8 +195,17 @@ h1{font:700 clamp(30px,5vw,44px)/1.05 "El Messiri",serif;margin:0}
       <div class="panel">
         <h2>الإعدادات</h2>
         <label class="toggle">الانتقال تلقائياً للذكر التالي عند الإكمال<input type="checkbox" class="sw" id="autoNext"></label>
-        <label class="toggle">اهتزاز خفيف مع كل تسبيحة<input type="checkbox" class="sw" id="tick"></label>
+        <div class="f" style="margin:6px 0 10px"><span>الاهتزاز</span>
+          <div class="seg vg" id="vibG" role="radiogroup" aria-label="الاهتزاز">
+            <button type="button" role="radio" data-v="milestones">عند الأهداف المرحلية والنهائية</button>
+            <button type="button" role="radio" data-v="goal">عند الهدف النهائي بس</button>
+            <button type="button" role="radio" data-v="every">مع كل ضغطة</button>
+            <button type="button" role="radio" data-v="off">بدون</button>
+          </div>
+          <span class="date" id="vibHint"></span>
+        </div>
         <label class="toggle">صوت خفيف مع كل تسبيحة<input type="checkbox" class="sw" id="tickSnd"></label>
+        <div class="date" style="margin-top:6px">رقم النسخة: ١٫٥</div>
       </div>
     </aside>
   </div>
@@ -218,10 +238,6 @@ h1{font:700 clamp(30px,5vw,44px)/1.05 "El Messiri",serif;margin:0}
       <div class="err" id="err"></div>
     </div>
     <label class="toggle">تنبيه بالصوت<input type="checkbox" class="sw" id="fSound"></label>
-    <div class="f" style="margin-top:6px"><span>الاهتزاز</span>
-      <div class="seg" id="fVibMode" role="radiogroup" aria-label="الاهتزاز"><button type="button" role="radio" data-v="all">عند كل التنبيهات</button><button type="button" role="radio" data-v="goal">عند إكمال الهدف بس</button><button type="button" role="radio" data-v="off">بدون</button></div>
-      <label class="chk"><input type="checkbox" id="fVibAll">طبّق اختيار الاهتزاز ده على كل الأذكار</label>
-    </div>
     <div class="f" style="margin-top:8px"><span>اللون</span><div class="sws" id="fColors"></div></div>
     <div class="mfoot">
       <div class="row"><button type="submit" class="btn pri" id="save">حفظ</button><button type="button" class="btn" id="cancel">إلغاء</button></div>
@@ -251,7 +267,7 @@ const defaults=()=>({
     {id:'a5',name:'لا إله إلا الله وحده لا شريك له',target:100,alerts:[50],sound:true,vib:true,color:COLORS[3]},
     {id:'a6',name:'اللهم صلِّ وسلم على نبينا محمد',target:100,alerts:[33,66],sound:true,vib:true,color:COLORS[5]}
   ],
-  cur:'a1',day:today(),counts:{},history:{},autoNext:true,tick:false,tickSnd:false,tickOff2:true
+  cur:'a1',day:today(),counts:{},history:{},autoNext:true,vibG:'milestones',tickSnd:false
 });
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
@@ -259,9 +275,9 @@ if(!S||!Array.isArray(S.azkar)||!S.azkar.length)S=defaults();
 const PRAYERS=[['fajr','الفجر'],['dhuhr','الظهر'],['asr','العصر'],['maghrib','المغرب'],['isha','العشاء']];
 /* إزالة مجموعات الصلوات اللي اتضافت تلقائياً في النسخة السابقة */
 if(S.prayersAdded){S.azkar=S.azkar.filter(z=>!/^(fajr|dhuhr|asr|maghrib|isha)-\d+$/.test(z.id));delete S.prayersAdded;delete S.grp;if(!S.azkar.length)S.azkar=defaults().azkar;if(!S.azkar.some(z=>z.id===S.cur))S.cur=S.azkar[0].id}
-S.azkar.forEach(z=>{delete z.group;if(z.text==null)z.text='';if(!z.vibMode)z.vibMode=z.vib===false?'off':'all';delete z.vib});
+S.azkar.forEach(z=>{delete z.group;if(z.text==null)z.text='';delete z.vibMode;delete z.vib});
 S.pp=S.pp||{};
-if(!S.tickOff2){S.tick=false;S.tickOff2=true}
+if(!S.vibG)S.vibG='milestones';delete S.tick;delete S.tickOff2;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 
 function rollover(){
@@ -363,7 +379,7 @@ function render(){
     let h=i===0?unitStat():S.history[k];if(typeof h==='number')h={d:h,t:S.azkar.length};
     const v=h&&h.t?Math.min(Math.round(h.d/h.t*100),100):0;days.push({lbl:d.toLocaleDateString('ar-EG',{weekday:'short'}),v})}
   $('week').innerHTML=days.map((d,i)=>`<div class="day ${i===6?'today':''}" title="${ar(d.v)}٪"><span>${ar(d.v)}٪</span><div class="col"><i style="height:${d.v}%"></i></div><span>${esc(d.lbl)}</span></div>`).join('');
-  $('autoNext').checked=!!S.autoNext;$('tick').checked=!!S.tick;$('tickSnd').checked=!!S.tickSnd;
+  $('autoNext').checked=!!S.autoNext;drawVibG();$('tickSnd').checked=!!S.tickSnd;
   const ch=$('chips').querySelector('[aria-pressed=true]');if(ch)ch.scrollIntoView({block:'nearest',inline:'nearest'});
 }
 
@@ -379,7 +395,7 @@ function tap(sw){sw=sw===true;
   const z=cur(),c=cnt(z)+1;S.counts[kz(z)]=c;if(z.perPrayer)S.pp[z.id]=curPr(z);save();
   const ring=$('ring');
   if(c===z.target){
-    if(z.sound)sndDone();if((z.vibMode||'all')!=='off')buzz([120,80,120,80,300],sw);
+    if(z.sound)sndDone();if(S.vibG!=='off')buzz([120,80,120,80,300],sw);
     ring.classList.remove('pulse');void ring.offsetWidth;ring.classList.add('pulse');
     const n=nextUnfinished();
     if(z.perPrayer){const pn=PRAYERS.find(([p])=>p===curPr(z))[1],ds=prog(z).du;
@@ -388,18 +404,21 @@ function tap(sw){sw=sw===true;
     else if(n)toast(`اكتمل «${z.name}»`,'التالي',()=>{S.cur=n.id;save();render()});
     else toast('ما شاء الله! أكملت كل أهداف اليوم');
   }else if(z.alerts.includes(c)){
-    if(z.sound)sndAlert();if((z.vibMode||'all')==='all')buzz([200,90,200],sw);
+    if(z.sound)sndAlert();if(S.vibG==='milestones'||S.vibG==='every')buzz([200,90,200],sw);
     ring.classList.remove('pulse');void ring.offsetWidth;ring.classList.add('pulse');
     toast(`وصلت إلى ${ar(c)} من «${z.name}»`);
   }else{
-    if(S.tick)buzz(15,sw);if(S.tickSnd)sndTick();
+    if(S.vibG==='every')buzz(15,sw);if(S.tickSnd)sndTick();
   }
   render();
 }
 /* الآيفون: اللمسة على الدايرة بتقلب مفتاح switch مخفي، فسفاري يهزّ الموبايل، وبعدين نعدّ */
 $('hsw').addEventListener('change',e=>{e.stopPropagation();tap(true)});
 $('ring').addEventListener('click',e=>{if(e.target===$('hsw'))return;if($('hsw').disabled){e.preventDefault();tap()}});
-const hswSync=()=>{$('hsw').disabled=!(IOS&&S.tick)};hswSync();
+const hswSync=()=>{$('hsw').disabled=!(IOS&&S.vibG==='every')};hswSync();
+const VHINT={milestones:'مثلاً لو الهدف ١٠٠ والتقسيم ٣٣ و٦٦: يهتز عند ٣٣ و٦٦ و١٠٠ بس',goal:'يهتز بس لما توصل للعدد المطلوب',every:'اهتزاز خفيف مع كل تسبيحة، وأقوى عند الأهداف',off:'مفيش اهتزاز خالص'};
+function drawVibG(){$('vibG').querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-checked',b.dataset.v===S.vibG));$('vibHint').textContent=VHINT[S.vibG]||''}
+$('vibG').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;S.vibG=b.dataset.v;save();hswSync();drawVibG();if(S.vibG!=='off')buzz(40)};
 document.addEventListener('keydown',e=>{
   if($('ov').classList.contains('show')){if(e.key==='Escape')closeM();return}
   if(e.target.tagName==='INPUT'||e.target.tagName==='BUTTON'&&(e.code==='Space'||e.key==='Enter'))return;
@@ -416,11 +435,12 @@ $('chips').onclick=pick;$('goals').onclick=pick;
 $('prs').onclick=e=>{const b=e.target.closest('[data-p]');if(b){S.pp[cur().id]=b.dataset.p;save();render()}};
 $('undo').onclick=()=>{const z=cur();if(cnt(z)>0){S.counts[kz(z)]=cnt(z)-1;save();render()}};
 let resetArm=0;
+const resetLbl=on=>{$('reset').classList.toggle('armed',on);$('reset').querySelector('.lb').textContent=on?'اضغط تاني للتأكيد':'تصفير'};
 $('reset').onclick=()=>{
-  if(Date.now()-resetArm<3000){S.counts[kz(cur())]=0;save();render();$('reset').textContent='⟲ تصفير';resetArm=0;return}
-  resetArm=Date.now();$('reset').textContent='اضغط مرة أخرى للتأكيد';setTimeout(()=>{$('reset').textContent='⟲ تصفير'},3000);
+  if(Date.now()-resetArm<3000){S.counts[kz(cur())]=0;save();render();resetLbl(false);resetArm=0;return}
+  resetArm=Date.now();resetLbl(true);setTimeout(()=>{if(Date.now()-resetArm>=2900)resetLbl(false)},3000);
 };
-['autoNext','tick','tickSnd'].forEach(k=>$(k).onchange=e=>{S[k]=e.target.checked;save();hswSync()});
+['autoNext','tickSnd'].forEach(k=>$(k).onchange=e=>{S[k]=e.target.checked;save();hswSync()});
 
 /* editor */
 let editing=null,fAlerts=[],fColor=COLORS[0],delArm=0;
@@ -435,7 +455,7 @@ function openM(z){
   editing=z||null;
   $('mt').textContent=z?'تعديل الذكر':'ذكر جديد';
   $('fName').value=z?z.name:'';$('fText').value=z?(z.text||''):'';$('fPer').checked=!!(z&&z.perPrayer);perLbl();$('fTarget').value=z?z.target:33;
-  fAlerts=z?[...z.alerts]:[];$('fSound').checked=z?z.sound:true;fVibMode=z?(z.vibMode||'all'):'all';drawVib();$('fVibAll').checked=false;
+  fAlerts=z?[...z.alerts]:[];$('fSound').checked=z?z.sound:true;
   fColor=z?z.color:COLORS[S.azkar.length%COLORS.length];
   $('del').style.display=z&&S.azkar.length>1?'':'none';$('del').textContent='حذف الذكر';delArm=0;
   $('presets').innerHTML=[33,34,99,100,500,1000].map(n=>`<button type="button" class="pill" data-n="${n}">${ar(n)}</button>`).join('');
@@ -445,9 +465,6 @@ function openM(z){
 }
 const perLbl=()=>{$('fTargetLbl').textContent=$('fPer').checked?'العدد المطلوب بعد كل صلاة':'العدد المطلوب يومياً'};
 $('fPer').onchange=perLbl;
-let fVibMode='all';
-function drawVib(){$('fVibMode').querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-checked',b.dataset.v===fVibMode))}
-$('fVibMode').onclick=e=>{const b=e.target.closest('[data-v]');if(b){fVibMode=b.dataset.v;drawVib()}};
 const closeM=()=>$('ov').classList.remove('show');
 $('addBtn').onclick=()=>openM(null);
 $('splitBtn').onclick=()=>{openM(cur());setTimeout(()=>{$('split').scrollIntoView({block:'center'});$('sParts').focus()},80)};$('edit').onclick=()=>openM(cur());$('cancel').onclick=closeM;
@@ -536,9 +553,8 @@ $('form').addEventListener('submit',e=>{
   e.preventDefault();
   const name=$('fName').value.trim(),T=Math.floor(+$('fTarget').value);
   if(!name||!T||T<1){$('err').textContent='اكتب نص الذكر والعدد';return}
-  const data={name,text:$('fText').value.trim(),perPrayer:$('fPer').checked,target:T,alerts:fAlerts.filter(a=>a<T),sound:$('fSound').checked,vibMode:fVibMode,color:fColor};
+  const data={name,text:$('fText').value.trim(),perPrayer:$('fPer').checked,target:T,alerts:fAlerts.filter(a=>a<T),sound:$('fSound').checked,color:fColor};
   if(editing)Object.assign(editing,data);else{const z={id:uid(),...data};S.azkar.push(z);S.cur=z.id}
-  if($('fVibAll').checked)S.azkar.forEach(x=>{x.vibMode=fVibMode});
   save();closeM();render();
 });
 $('del').onclick=()=>{
