@@ -63,6 +63,9 @@ h1{font:700 clamp(30px,5vw,44px)/1.05 "El Messiri",serif;margin:0}
 .chip[aria-pressed=true] .bd .tk{stroke:#ffffff40}
 .chip[aria-pressed=true] .bd .pg{stroke:#fff}
 .chip[aria-pressed=true] .bd .ck{stroke:#fff}
+.bd .vb{position:absolute;top:-3px;inset-inline-start:-3px;width:22px;height:22px;border-radius:50%;background:var(--card);border:1.5px solid var(--c);display:grid;place-items:center;z-index:1}
+.bd .vb svg{position:static;width:13px;height:13px;transform:none;stroke:var(--c);fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.seg.vz{grid-template-columns:repeat(2,minmax(0,1fr));display:grid}.seg.vz button{white-space:normal;line-height:1.3}.seg.vz button:first-child{grid-column:1/-1}
 .chip[aria-pressed=true] .t{color:var(--ink);font-weight:600}
 .chip:active .bd{transform:scale(.93)}
 .add{flex:none;width:58px;display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:6px;font-size:12px;color:var(--mute)}
@@ -226,7 +229,7 @@ h1{font:700 clamp(30px,5vw,44px)/1.05 "El Messiri",serif;margin:0}
           <span class="date" id="vibHint"></span>
         </div>
         <label class="toggle">صوت خفيف مع كل تسبيحة<input type="checkbox" class="sw" id="tickSnd"></label>
-        <div class="date" style="margin-top:6px">رقم النسخة: ٢٫٠</div>
+        <div class="date" style="margin-top:6px">رقم النسخة: ٢٫١</div>
       </div>
     </aside>
   </div>
@@ -260,6 +263,16 @@ h1{font:700 clamp(30px,5vw,44px)/1.05 "El Messiri",serif;margin:0}
       <div class="err" id="err"></div>
     </div>
     <label class="toggle">تنبيه بالصوت<input type="checkbox" class="sw" id="fSound"></label>
+    <div class="f" style="margin-top:6px"><span>الاهتزاز للذكر ده</span>
+      <div class="seg vz" id="fVib2" role="radiogroup" aria-label="الاهتزاز للذكر ده">
+        <button type="button" role="radio" data-v="" id="fVibDef">زي الإعدادات العامة</button>
+        <button type="button" role="radio" data-v="milestones">عند الأهداف المرحلية والنهائية</button>
+        <button type="button" role="radio" data-v="goal">عند الهدف النهائي بس</button>
+        <button type="button" role="radio" data-v="every">مع كل ضغطة</button>
+        <button type="button" role="radio" data-v="off">بدون</button>
+      </div>
+      <span class="date" id="fVibHint"></span>
+    </div>
     <div class="f" style="margin-top:8px"><span>اللون</span><div class="sws" id="fColors"></div></div>
     <div class="mfoot">
       <div class="row"><button type="submit" class="btn pri" id="save">حفظ</button><button type="button" class="btn" id="cancel">إلغاء</button></div>
@@ -299,7 +312,9 @@ const PRAYERS=[['fajr','الفجر'],['dhuhr','الظهر'],['asr','العصر']
 if(S.prayersAdded){S.azkar=S.azkar.filter(z=>!/^(fajr|dhuhr|asr|maghrib|isha)-\d+$/.test(z.id));delete S.prayersAdded;delete S.grp;if(!S.azkar.length)S.azkar=defaults().azkar;if(!S.azkar.some(z=>z.id===S.cur))S.cur=S.azkar[0].id}
 S.azkar.forEach(z=>{delete z.group;if(z.text==null)z.text='';delete z.vibMode;delete z.vib});
 S.pp=S.pp||{};
-if(!S.vibG)S.vibG='milestones';delete S.tick;delete S.tickOff2;
+if(!S.vibG)S.vibG='milestones';
+const VMODES=['milestones','goal','every','off'];
+const vm=z=>z&&VMODES.includes(z.vib2)?z.vib2:S.vibG;delete S.tick;delete S.tickOff2;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 
 function rollover(){
@@ -375,7 +390,8 @@ function ringSvg(z){
 function bead(z){
   const g=prog(z),p=Math.min(g.c/g.t,1),C=2*Math.PI*26;
   const lbl=g.done?'<svg class="ck" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>':`<b>${z.perPrayer?ar(g.du)+'/٥':ar(cnt(z))}</b>`;
-  return `<span class="bd"><svg viewBox="0 0 58 58"><circle cx="29" cy="29" r="26" class="tk"/>${p>0?`<circle cx="29" cy="29" r="26" class="pg" stroke-dasharray="${(C*p).toFixed(1)} ${C.toFixed(1)}"/>`:''}</svg>${lbl}</span>`;
+  const vb=VMODES.includes(z.vib2)?`<i class="vb" title="اهتزاز خاص: ${VNAME[z.vib2]}">${z.vib2==='off'?'<svg viewBox="0 0 24 24"><rect x="8" y="4" width="8" height="16" rx="2"/><path d="M3 3l18 18"/></svg>':'<svg viewBox="0 0 24 24"><rect x="8" y="4" width="8" height="16" rx="2"/><path d="M4 8v8M20 8v8"/></svg>'}</i>`:'';
+  return `<span class="bd">${vb}<svg viewBox="0 0 58 58"><circle cx="29" cy="29" r="26" class="tk"/>${p>0?`<circle cx="29" cy="29" r="26" class="pg" stroke-dasharray="${(C*p).toFixed(1)} ${C.toFixed(1)}"/>`:''}</svg>${lbl}</span>`;
 }
 function render(){
   const z=cur();
@@ -427,7 +443,7 @@ function tap(sw){sw=sw===true;
   const z=cur(),c=cnt(z)+1;S.counts[kz(z)]=c;if(z.perPrayer)S.pp[z.id]=curPr(z);save();
   const ring=$('ring');
   if(c===z.target){
-    if(z.sound)sndDone();if(S.vibG!=='off')buzz([120,80,120,80,300],sw);
+    if(z.sound)sndDone();if(vm(z)!=='off')buzz([120,80,120,80,300],sw);
     ring.classList.remove('pulse');void ring.offsetWidth;ring.classList.add('pulse');
     const n=nextUnfinished();
     if(z.perPrayer){const pn=PRAYERS.find(([p])=>p===curPr(z))[1],ds=prog(z).du;
@@ -436,11 +452,11 @@ function tap(sw){sw=sw===true;
     else if(n)toast(`اكتمل «${z.name}»`,'التالي',()=>{S.cur=n.id;save();render()});
     else toast('ما شاء الله! أكملت كل أهداف اليوم');
   }else if(z.alerts.includes(c)){
-    if(z.sound)sndAlert();if(S.vibG==='milestones'||S.vibG==='every')buzz([200,90,200],sw);
+    if(z.sound)sndAlert();if(vm(z)==='milestones'||vm(z)==='every')buzz([200,90,200],sw);
     ring.classList.remove('pulse');void ring.offsetWidth;ring.classList.add('pulse');
     toast(`وصلت إلى ${ar(c)} من «${z.name}»`);
   }else{
-    if(S.vibG==='every')buzz(15,sw);if(S.tickSnd)sndTick();
+    if(vm(z)==='every')buzz(15,sw);if(S.tickSnd)sndTick();
   }
   render();
 }
@@ -452,15 +468,19 @@ $('ring').addEventListener('click',e=>{if(e.target===$('hsw'))return;if($('hsw')
    وباقي الضغطات بتروح للدايرة العادية من غير اهتزاز */
 function hswSync(){
   const z=cur();let on=false;
-  if(IOS&&z&&S.vibG!=='off'){
+  if(IOS&&z&&vm(z)!=='off'){const V=vm(z);
     const n=cnt(z)+1;
-    on=S.vibG==='every'||n===z.target||(S.vibG==='milestones'&&z.alerts.includes(n));
+    on=V==='every'||n===z.target||(V==='milestones'&&z.alerts.includes(n));
   }
   $('hsw').disabled=!on;
 }
 const VHINT={milestones:'مثلاً لو الهدف ١٠٠ والتقسيم ٣٣ و٦٦: يهتز عند ٣٣ و٦٦ و١٠٠ بس',goal:'يهتز بس لما توصل للعدد المطلوب',every:'اهتزاز خفيف مع كل تسبيحة، وأقوى عند الأهداف',off:'مفيش اهتزاز خالص'};
-function drawVibG(){$('vibG').querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-checked',b.dataset.v===S.vibG));$('vibHint').textContent=VHINT[S.vibG]||''}
-$('vibG').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;S.vibG=b.dataset.v;save();hswSync();drawVibG();if(S.vibG!=='off')buzz(40)};
+function drawVibG(){$('vibG').querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-checked',b.dataset.v===S.vibG));const ov=S.azkar.filter(z=>VMODES.includes(z.vib2)).length;$('vibHint').textContent=(VHINT[S.vibG]||'')+(ov?(ov===1?' — وفيه ذكر واحد ليه اختيار خاص':` — وفيه ${ar(ov)} أذكار ليها اختيار خاص`):'')}
+$('vibG').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;S.vibG=b.dataset.v;save();render();if(S.vibG!=='off')buzz(40)};
+const VNAME={milestones:'الأهداف المرحلية والنهائية',goal:'الهدف النهائي بس',every:'مع كل ضغطة',off:'بدون'};
+let fVib2='';
+function drawFVib(){$('fVib2').querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-checked',b.dataset.v===fVib2));$('fVibDef').textContent=`زي الإعدادات العامة (${VNAME[S.vibG]})`;$('fVibHint').textContent=VHINT[fVib2||S.vibG]||''}
+$('fVib2').onclick=e=>{const b=e.target.closest('[data-v]');if(b){fVib2=b.dataset.v;drawFVib()}};
 document.addEventListener('keydown',e=>{
   if($('ov').classList.contains('show')){if(e.key==='Escape')closeM();return}
   if(e.target.tagName==='INPUT'||e.target.tagName==='BUTTON'&&(e.code==='Space'||e.key==='Enter'))return;
@@ -496,7 +516,7 @@ function drawAlerts(){
 function openM(z){
   editing=z||null;
   $('mt').textContent=z?'تعديل الذكر':'ذكر جديد';
-  $('fName').value=z?z.name:'';$('fText').value=z?(z.text||''):'';$('fPer').checked=!!(z&&z.perPrayer);$('fCap').checked=!!(z&&z.cap);perLbl();$('fTarget').value=z?z.target:33;
+  $('fName').value=z?z.name:'';$('fText').value=z?(z.text||''):'';$('fPer').checked=!!(z&&z.perPrayer);$('fCap').checked=!!(z&&z.cap);fVib2=z&&VMODES.includes(z.vib2)?z.vib2:'';drawFVib();perLbl();$('fTarget').value=z?z.target:33;
   fAlerts=z?[...z.alerts]:[];$('fSound').checked=z?z.sound:true;
   fColor=z?z.color:COLORS[S.azkar.length%COLORS.length];
   $('del').style.display=z&&S.azkar.length>1?'':'none';$('del').textContent='حذف الذكر';delArm=0;
@@ -595,7 +615,7 @@ $('form').addEventListener('submit',e=>{
   e.preventDefault();
   const name=$('fName').value.trim(),T=Math.floor(+$('fTarget').value);
   if(!name||!T||T<1){$('err').textContent='اكتب نص الذكر والعدد';return}
-  const data={name,text:$('fText').value.trim(),perPrayer:$('fPer').checked,cap:$('fCap').checked,target:T,alerts:fAlerts.filter(a=>a<T),sound:$('fSound').checked,color:fColor};
+  const data={name,text:$('fText').value.trim(),perPrayer:$('fPer').checked,cap:$('fCap').checked,vib2:fVib2,target:T,alerts:fAlerts.filter(a=>a<T),sound:$('fSound').checked,color:fColor};
   if(editing)Object.assign(editing,data);else{const z={id:uid(),...data};S.azkar.push(z);S.cur=z.id}
   save();closeM();render();
 });
