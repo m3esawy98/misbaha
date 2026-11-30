@@ -76,24 +76,37 @@ h1{font:700 clamp(30px,5vw,44px)/1.05 "El Messiri",serif;margin:0}
 .main::before{content:"";position:absolute;inset:-40% -20% auto;height:70%;background:radial-gradient(closest-side,color-mix(in srgb,var(--c) 22%,transparent),transparent);pointer-events:none}
 .zname{font:700 clamp(26px,4.4vw,40px)/1.25 "El Messiri",serif;margin:4px 0 2px;text-wrap:balance;position:relative}
 .zmeta{color:var(--mute);font-size:14px;position:relative}
-.hsw{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:.011;border-radius:50%;z-index:3;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.hsw{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:.011;border-radius:28px;z-index:3;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .hsw:disabled{pointer-events:none}
 .hsw:focus,.hsw:focus-visible{outline:none}
-.ring{position:relative;display:block;cursor:pointer;-webkit-tap-highlight-color:transparent;width:min(80vw,360px);aspect-ratio:1;margin:14px auto 8px;border-radius:50%;touch-action:manipulation;user-select:none;-webkit-user-select:none}
-.ring svg{width:100%;height:100%;overflow:visible}
-.ring .center{position:absolute;inset:0;display:grid;place-content:center;pointer-events:none}
-.cnt{font:700 clamp(64px,13vw,96px)/1 "Readex Pro",sans-serif;font-variant-numeric:tabular-nums}
+.zhead{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:8px;position:relative}
+.zhead .nav{position:static;transform:none}
+.disp{display:flex;align-items:center;justify-content:center;gap:clamp(14px,4vw,28px);margin:12px 0 4px;position:relative}
+.mini{width:clamp(104px,28vw,150px);aspect-ratio:1;flex:none}
+.mini svg{width:100%;height:100%;overflow:visible}
+.num{text-align:center;min-width:0}
+.num .zmeta{margin-top:6px;font-size:13px}
+.ring{position:relative;display:grid;place-items:center;width:100%;height:clamp(200px,34vh,320px);margin:16px 0 0;border-radius:28px;background:var(--c);color:#fff;cursor:pointer;overflow:hidden;
+  user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;box-shadow:0 16px 30px -18px var(--c);transition:transform .08s,background .3s}
+.ring:active{transform:scale(.985)}
+.ring .deco{position:absolute;width:min(78%,300px);aspect-ratio:1;opacity:.16;pointer-events:none}
+.padtxt{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;pointer-events:none;text-align:center}
+.padtxt svg{width:30px;height:30px;stroke:#fff;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.padtxt b{font:700 clamp(20px,4vw,24px)/1.2 "Readex Pro",sans-serif}
+.ring .hint{font-size:13px;opacity:.85}
+.ring.capped{background:color-mix(in srgb,var(--c) 40%,var(--card));color:var(--ink);box-shadow:none}
+.ring.capped .padtxt svg{stroke:var(--ink)}
+.cnt{font:700 clamp(64px,15vw,96px)/1 "Readex Pro",sans-serif;font-variant-numeric:tabular-nums}
+.prs{flex-wrap:nowrap;gap:4px;max-width:420px;margin-inline:auto}.prs .pr{flex:1 1 0;min-width:0;padding:4px 2px;font-size:13px}.prs .pr small{font-size:11px}
+@media(max-height:760px){.ring{height:clamp(170px,30vh,260px)}.mini{width:clamp(96px,24vw,130px)}}
 .of{color:var(--mute);font-size:15px}
-.hint{font-size:13px;color:var(--mute);margin-top:4px}
-.ring:active .disc{transform:scale(.97)}
 .disc{transition:transform .08s;transform-origin:150px 150px}
 .pulse{animation:pl .45s ease-out}
 @keyframes shk{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
 .shake{animation:shk .4s ease}
 .ring.capped{cursor:default}
-.ring.capped .hint{color:var(--c);font-weight:600}
 @keyframes pl{0%{transform:scale(1)}40%{transform:scale(1.04)}100%{transform:scale(1)}}
-.acts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;max-width:480px;margin:2px auto 0;padding:8px;position:relative;
+.acts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;max-width:480px;margin:10px auto 0;padding:8px;position:relative;
   background:color-mix(in srgb,var(--bg2) 70%,var(--card));border:1px solid var(--line);border-radius:24px}
 .act{--k:#3d9be0;display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 2px 6px;border-radius:18px;font-size:13px;font-weight:600;color:var(--ink);white-space:nowrap;transition:background .2s,transform .1s}
 .act .ic{width:48px;height:48px;border-radius:16px;display:grid;place-items:center;background:color-mix(in srgb,var(--k) 16%,var(--card));color:color-mix(in srgb,var(--k) 78%,var(--ink));
@@ -166,8 +179,6 @@ h1{font:700 clamp(30px,5vw,44px)/1.05 "El Messiri",serif;margin:0}
 .chk{display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer}.chk input{width:20px;height:20px;accent-color:var(--acc)}
 .err{color:#d9483b;font-size:13px;min-height:1em}
 @media(max-width:820px){.stage{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:480px){.nav{top:auto;bottom:auto;position:static;transform:none}.navrow{display:flex;justify-content:center;gap:28px;margin:6px 0 26px}.navrow .nav{width:48px;height:48px}}
-@media(min-width:481px){.navrow{display:contents}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -185,18 +196,12 @@ h1{font:700 clamp(30px,5vw,44px)/1.05 "El Messiri",serif;margin:0}
 
   <div class="stage">
     <section class="main" id="main">
-      <div class="zname" id="zname"></div>
+      <div class="zhead"><button class="nav prev" id="prev" aria-label="الذكر السابق"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="zname" id="zname"></div><button class="nav next" id="next" aria-label="الذكر التالي"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
       <div class="ztext" id="ztext" hidden></div>
       <div class="prs" id="prs" role="group" aria-label="اختر الصلاة" hidden></div>
-      <div class="zmeta" id="zmeta"></div>
-      <label class="ring" id="ring" role="button" tabindex="0" aria-label="اضغط للتسبيح">
-        <input type="checkbox" switch class="hsw" id="hsw" tabindex="-1" aria-hidden="true">
-        <svg viewBox="0 0 300 300" id="ringSvg"></svg>
-        <div class="center"><div class="cnt" id="cnt">0</div><div class="of" id="of"></div><div class="hint" id="hint">اضغط هنا أو زر المسافة</div></div>
-      </label>
-      <div class="navrow">
-        <button class="nav prev" id="prev" aria-label="الذكر السابق"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-        <button class="nav next" id="next" aria-label="الذكر التالي"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <div class="disp" aria-live="polite">
+        <div class="mini" id="mini"><svg viewBox="0 0 300 300" id="ringSvg" aria-hidden="true"></svg></div>
+        <div class="num"><div class="cnt" id="cnt">0</div><div class="of" id="of"></div><div class="zmeta" id="zmeta"></div></div>
       </div>
       <div class="acts">
         <button class="act undo" id="undo"><span class="ic"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></span><span>تراجع</span></button>
@@ -204,6 +209,11 @@ h1{font:700 clamp(30px,5vw,44px)/1.05 "El Messiri",serif;margin:0}
         <button class="act cut" id="splitBtn"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4L8.1 15.9M14.5 14.5L20 20M8.1 8.1L12 12"/></svg></span><span>التقسيم</span></button>
         <button class="act edit" id="edit"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg></span><span>تعديل</span></button>
       </div>
+      <label class="ring" id="ring" role="button" tabindex="0" aria-label="اضغط للتسبيح">
+        <input type="checkbox" switch class="hsw" id="hsw" tabindex="-1" aria-hidden="true">
+        <svg class="deco" viewBox="0 0 300 300" aria-hidden="true"><g fill="#fff"><circle cx="280.0" cy="150.0" r="9"/><circle cx="272.2" cy="194.5" r="9"/><circle cx="249.6" cy="233.6" r="9"/><circle cx="215.0" cy="262.6" r="9"/><circle cx="172.6" cy="278.0" r="9"/><circle cx="127.4" cy="278.0" r="9"/><circle cx="85.0" cy="262.6" r="9"/><circle cx="50.4" cy="233.6" r="9"/><circle cx="27.8" cy="194.5" r="9"/><circle cx="20.0" cy="150.0" r="9"/><circle cx="27.8" cy="105.5" r="9"/><circle cx="50.4" cy="66.4" r="9"/><circle cx="85.0" cy="37.4" r="9"/><circle cx="127.4" cy="22.0" r="9"/><circle cx="172.6" cy="22.0" r="9"/><circle cx="215.0" cy="37.4" r="9"/><circle cx="249.6" cy="66.4" r="9"/><circle cx="272.2" cy="105.5" r="9"/></g></svg>
+        <span class="padtxt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12"/><path d="M11 11.5v-2a1.5 1.5 0 0 1 3 0V12"/><path d="M14 10.5a1.5 1.5 0 0 1 3 0V12"/><path d="M17 11.5a1.5 1.5 0 0 1 3 0V16a6 6 0 0 1-6 6h-2 .208a6 6 0 0 1-5.012-2.7L7 19c-.312-.479-1.407-2.388-3.286-5.728a1.5 1.5 0 0 1 .536-2.022 1.867 1.867 0 0 1 2.28.28L8 13"/></svg><b id="padLbl">اضغط هنا للتسبيح</b><span class="hint" id="hint">في أي حتة جوه المساحة دي</span></span>
+      </label>
     </section>
 
     <aside class="side">
@@ -229,7 +239,7 @@ h1{font:700 clamp(30px,5vw,44px)/1.05 "El Messiri",serif;margin:0}
           <span class="date" id="vibHint"></span>
         </div>
         <label class="toggle">صوت خفيف مع كل تسبيحة<input type="checkbox" class="sw" id="tickSnd"></label>
-        <div class="date" style="margin-top:6px">رقم النسخة: ٢٫١</div>
+        <div class="date" style="margin-top:6px">رقم النسخة: ٢٫٢</div>
       </div>
     </aside>
   </div>
@@ -405,9 +415,9 @@ function render(){
   if(z.perPrayer){const cp=curPr(z);$('prs').innerHTML=PRAYERS.map(([p,n])=>{const c=pc(z,p),ok=c>=z.target;return `<button class="pr ${ok?'ok':''}" data-p="${p}" aria-pressed="${p===cp}">${n}<small>${ok?'✓ تم':ar(c)+' / '+ar(z.target)}</small></button>`}).join('')}
   const left=z.target-cnt(z);
   const pn=z.perPrayer?' — '+PRAYERS.find(([p])=>p===curPr(z))[1]:'';
-  $('zmeta').textContent=left>0?`باقي ${ar(left)} للوصول للهدف${pn}`:`ما شاء الله، اكتمل الهدف${pn}${z.cap?' — العدّ متوقف':''}`;
+  $('zmeta').textContent=left>0?`باقي ${ar(left)}${pn}`:`ما شاء الله، اكتمل${pn}`;
     const capped=!!z.cap&&left<=0;$('ring').classList.toggle('capped',capped);
-    $('hint').textContent=capped?'اكتمل ✓':'اضغط هنا أو زر المسافة';
+    $('padLbl').textContent=capped?'اكتمل الهدف ✓':'اضغط هنا للتسبيح';$('hint').textContent=capped?'العدّ متوقف عند '+ar(z.target):'في أي حتة جوه المساحة دي';
   $('ringSvg').innerHTML=ringSvg(z);
   $('cnt').textContent=ar(cnt(z));
   $('of').textContent='من '+ar(z.target);
@@ -441,7 +451,7 @@ function tap(sw){sw=sw===true;
     else toast(`«${z.name}» اكتمل والعدّ متوقف عند ${ar(z.target)}`);
     render();return}}
   const z=cur(),c=cnt(z)+1;S.counts[kz(z)]=c;if(z.perPrayer)S.pp[z.id]=curPr(z);save();
-  const ring=$('ring');
+  const ring=$('mini');
   if(c===z.target){
     if(z.sound)sndDone();if(vm(z)!=='off')buzz([120,80,120,80,300],sw);
     ring.classList.remove('pulse');void ring.offsetWidth;ring.classList.add('pulse');
