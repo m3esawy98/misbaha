@@ -257,7 +257,7 @@ h1{font:700 clamp(30px,5vw,44px)/1.05 "El Messiri",serif;margin:0}
           <span class="date" id="vibHint"></span>
         </div>
         <label class="toggle">صوت خفيف مع كل تسبيحة<input type="checkbox" class="sw" id="tickSnd"></label>
-        <div class="date" style="margin-top:6px">رقم النسخة: ٢٫٥</div>
+        <div class="date" style="margin-top:6px">رقم النسخة: ٢٫٦</div>
       </div>
     </aside>
   </div>
@@ -396,6 +396,8 @@ function buzz(p,sw){
 const sndTick=()=>tone(1400,0,.05,.08);
 const sndAlert=()=>{tone(880,0,.18,.3);tone(1175,.18,.25,.3)};
 const sndDone=()=>{[784,988,1175,1568].forEach((f,i)=>tone(f,i*.13,.5,.28))};
+/* نغمة «العدّ مكتمل» لما تدوس بعد ما الذكر وقف: نغمتين نازلين هاديين */
+const sndCapped=()=>{tone(1047,0,.22,.22);tone(784,.16,.35,.22)};
 
 /* render */
 /* حبّات متناسبة مع العدّاد: لحد ٥٠ كل ضغطة حبّة، وبعد كده كل حبّة = عدد ثابت */
@@ -469,7 +471,8 @@ function nextUnfinished(){const i=S.azkar.indexOf(cur());for(let k=1;k<S.azkar.l
 function tap(sw){sw=sw===true;
   rollover();
   {const z=cur();if(z&&z.cap&&cnt(z)>=z.target){
-    const r=$('ring');r.classList.remove('shake');void r.offsetWidth;r.classList.add('shake');
+    if(z.sound!==false)sndCapped();
+    const r=$('mini');r.classList.remove('pulse');void r.offsetWidth;r.classList.add('pulse');
     const n=z.perPrayer?null:nextUnfinished();
     if(n)toast(`«${z.name}» اكتمل والعدّ متوقف عند ${ar(z.target)}`,'التالي',()=>{S.cur=n.id;save();render()});
     else toast(`«${z.name}» اكتمل والعدّ متوقف عند ${ar(z.target)}`);
@@ -504,7 +507,7 @@ function hswSync(){
   const z=cur();let on=false;
   if(IOS&&z&&vm(z)!=='off'){const V=vm(z);
     const n=cnt(z)+1;
-    on=V==='every'||n===z.target||(V==='milestones'&&z.alerts.includes(n));
+    on=!(z.cap&&n>z.target)&&(V==='every'||n===z.target||(V==='milestones'&&z.alerts.includes(n)));
   }
   $('hsw').disabled=!on;
 }
