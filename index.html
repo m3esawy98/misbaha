@@ -105,6 +105,7 @@ h1{font:700 clamp(30px,5vw,44px)/1.05 "El Messiri",serif;margin:0}
 .ring.capped .nextbar:active{filter:brightness(.95)}
 .nextbar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
 .nextbar svg{width:30px;height:30px;padding:6px;border-radius:50%;background:var(--nc);stroke:#fff;fill:none;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ring.goback .nextbar svg{transform:scaleX(-1)}
 .ring.capped.alldone .nextbar{background:var(--bg2);color:var(--mute);border-top-color:var(--line)}
 .cnt{font:700 clamp(64px,15vw,96px)/1 "Readex Pro",sans-serif;font-variant-numeric:tabular-nums}
 .prs{flex-wrap:nowrap;gap:4px;max-width:420px;margin-inline:auto}.prs .pr{flex:1 1 0;min-width:0;padding:4px 2px;font-size:13px}.prs .pr small{font-size:11px}
@@ -276,7 +277,7 @@ h1{font:700 clamp(30px,5vw,44px)/1.05 "El Messiri",serif;margin:0}
           <span class="date" id="vibHint"></span>
         </div>
         <label class="toggle">صوت خفيف مع كل تسبيحة<input type="checkbox" class="sw" id="tickSnd"></label>
-        <div class="date" style="margin-top:6px">رقم النسخة: ٣٫٨</div>
+        <div class="date" style="margin-top:6px">رقم النسخة: ٣٫٩</div>
       </div>
     </aside>
   </div>
@@ -461,10 +462,10 @@ function render(){
   const pn=z.perPrayer?PRAYERS.find(([p])=>p===curPr(z))[1]+': ':'';
   $('zmeta').textContent=left>0?`${pn}باقي ${ar(left)}`:`${pn}اكتمل ✓`;
     const capped=!!z.cap&&left<=0;$('ring').classList.toggle('capped',capped);
-    {const nx=capped?nextUnfinished():null;
-     $('ring').classList.toggle('alldone',capped&&!nx);
+    {const ah=capped?aheadUnfinished():null,bh=capped&&!ah?behindUnfinished():null,nx=ah||bh;
+     $('ring').classList.toggle('alldone',capped&&!nx);$('ring').classList.toggle('goback',!!bh);
      $('ring').style.setProperty('--nc',nx?nx.color:'#888');
-     $('nextLbl').textContent=nx?`التالي: ${nx.name}`:'أكملت كل الأذكار ✓';$('nextArr').style.display=nx?'':'none';
+     $('nextLbl').textContent=ah?`التالي: ${ah.name}`:bh?`لسه فاضل قبله: ${bh.name}`:'أكملت كل الأذكار ✓';$('nextArr').style.display=nx?'':'none';
      $('ring').setAttribute('aria-label',capped?(nx?`اكتمل. انتقل إلى ${nx.name}`:'اكتمل. أكملت كل الأذكار'):'اضغط للتسبيح')}
     $('padLbl').textContent=capped?'اكتمل الهدف ✓':'اضغط هنا للتسبيح';$('hint').textContent=capped?'العدّ متوقف عند '+ar(z.target):'في أي حتة جوه المساحة دي';
   $('ringSvg').innerHTML=ringSvg(z);
@@ -492,7 +493,11 @@ function toast(msg,btn,fn){
   $('tmsg').textContent=msg;$('tbtn').textContent=btn||'';$('tbtn').style.display=btn?'':'none';$('tbtn').onclick=()=>{fn&&fn();$('toast').classList.remove('show')};
   $('toast').classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>$('toast').classList.remove('show'),3500);
 }
-function nextUnfinished(){const i=S.azkar.indexOf(cur());for(let k=1;k<S.azkar.length;k++){const z=S.azkar[(i+k)%S.azkar.length];if(!z.perPrayer&&!prog(z).done)return z}return null}
+/* أول ذكر لسه ما خلصش بعد الحالي (لقدّام بس) */
+function aheadUnfinished(){const i=S.azkar.indexOf(cur());for(let k=i+1;k<S.azkar.length;k++){const z=S.azkar[k];if(!z.perPrayer&&!prog(z).done)return z}return null}
+/* أول ذكر لسه ما خلصش قبل الحالي */
+function behindUnfinished(){const i=S.azkar.indexOf(cur());for(let k=0;k<i;k++){const z=S.azkar[k];if(!z.perPrayer&&!prog(z).done)return z}return null}
+function nextUnfinished(){return aheadUnfinished()||behindUnfinished()}
 function tap(sw){sw=sw===true;
   rollover();
   {const z=cur();if(z&&z.cap&&cnt(z)>=z.target){
