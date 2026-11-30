@@ -95,8 +95,16 @@ h1{font:700 clamp(30px,5vw,44px)/1.05 "El Messiri",serif;margin:0}
 .padtxt svg{width:30px;height:30px;stroke:#fff;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .padtxt b{font:700 clamp(20px,4vw,24px)/1.2 "Readex Pro",sans-serif}
 .ring .hint{display:none;font-size:13px}.ring.capped .hint{display:block}
-.ring.capped{background:color-mix(in srgb,var(--c) 40%,var(--card));color:var(--ink);box-shadow:none}
-.ring.capped .padtxt svg{stroke:var(--ink)}
+.donebox,.nextbar{display:none}
+.ring.capped{background:color-mix(in srgb,var(--c) 9%,var(--card));color:var(--ink);box-shadow:none;border:1.5px solid color-mix(in srgb,var(--c) 35%,var(--line));grid-template-rows:minmax(0,1fr) auto;place-items:stretch;cursor:pointer}
+.ring.capped .padtxt{display:none}
+.ring.capped .donebox{display:flex;align-items:center;justify-content:center;gap:8px;font-size:16px;font-weight:600;color:color-mix(in srgb,var(--c) 75%,var(--ink));pointer-events:none;padding:8px}
+.donebox svg{width:28px;height:28px;flex:none;border-radius:50%;background:var(--c);stroke:#fff;fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;padding:4px}
+.donebox svg circle{display:none}
+.ring.capped .nextbar{display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:10px 14px;background:color-mix(in srgb,var(--nc) 20%,var(--card));border-top:1.5px solid color-mix(in srgb,var(--nc) 40%,transparent);color:color-mix(in srgb,var(--nc) 62%,var(--ink));font-size:16px;font-weight:600;pointer-events:none;text-align:center}
+.nextbar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.nextbar svg{width:30px;height:30px;padding:6px;border-radius:50%;background:var(--nc);stroke:#fff;fill:none;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ring.capped.alldone .nextbar{background:var(--bg2);color:var(--mute);border-top-color:var(--line)}
 .cnt{font:700 clamp(64px,15vw,96px)/1 "Readex Pro",sans-serif;font-variant-numeric:tabular-nums}
 .prs{flex-wrap:nowrap;gap:4px;max-width:420px;margin-inline:auto}.prs .pr{flex:1 1 0;min-width:0;padding:4px 2px;font-size:13px}.prs .pr small{font-size:11px}
 @media(max-width:600px){
@@ -185,7 +193,7 @@ h1{font:700 clamp(30px,5vw,44px)/1.05 "El Messiri",serif;margin:0}
 .sw-c[aria-pressed=true]{border-color:var(--ink)}
 .mfoot{display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap;margin-top:8px}
 .toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,120px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:16px;display:flex;gap:12px;align-items:center;transition:.35s;z-index:10;max-width:92vw;font-size:15px}
-.toast.show{transform:translate(-50%,0)}
+.toast{visibility:hidden}.toast.show{transform:translate(-50%,0);visibility:visible}
 .toast button{color:var(--acc);font-weight:600;white-space:nowrap}
 .split{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:12px;display:grid;gap:10px;font-size:15px}
 .split b{font:700 16px "El Messiri",serif}
@@ -233,6 +241,8 @@ h1{font:700 clamp(30px,5vw,44px)/1.05 "El Messiri",serif;margin:0}
         <input type="checkbox" switch class="hsw" id="hsw" tabindex="-1" aria-hidden="true">
         <svg class="deco" viewBox="0 0 300 300" aria-hidden="true"><g fill="#fff"><circle cx="280.0" cy="150.0" r="9"/><circle cx="272.2" cy="194.5" r="9"/><circle cx="249.6" cy="233.6" r="9"/><circle cx="215.0" cy="262.6" r="9"/><circle cx="172.6" cy="278.0" r="9"/><circle cx="127.4" cy="278.0" r="9"/><circle cx="85.0" cy="262.6" r="9"/><circle cx="50.4" cy="233.6" r="9"/><circle cx="27.8" cy="194.5" r="9"/><circle cx="20.0" cy="150.0" r="9"/><circle cx="27.8" cy="105.5" r="9"/><circle cx="50.4" cy="66.4" r="9"/><circle cx="85.0" cy="37.4" r="9"/><circle cx="127.4" cy="22.0" r="9"/><circle cx="172.6" cy="22.0" r="9"/><circle cx="215.0" cy="37.4" r="9"/><circle cx="249.6" cy="66.4" r="9"/><circle cx="272.2" cy="105.5" r="9"/></g></svg>
         <span class="padtxt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12"/><path d="M11 11.5v-2a1.5 1.5 0 0 1 3 0V12"/><path d="M14 10.5a1.5 1.5 0 0 1 3 0V12"/><path d="M17 11.5a1.5 1.5 0 0 1 3 0V16a6 6 0 0 1-6 6h-2 .208a6 6 0 0 1-5.012-2.7L7 19c-.312-.479-1.407-2.388-3.286-5.728a1.5 1.5 0 0 1 .536-2.022 1.867 1.867 0 0 1 2.28.28L8 13"/></svg><b id="padLbl">اضغط هنا للتسبيح</b><span class="hint" id="hint">في أي حتة جوه المساحة دي</span></span>
+        <span class="donebox"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></svg>اكتمل — العدّ متوقف</span>
+        <span class="nextbar"><span id="nextLbl"></span><svg id="nextArr" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></span>
       </label>
     </section>
 
@@ -260,7 +270,7 @@ h1{font:700 clamp(30px,5vw,44px)/1.05 "El Messiri",serif;margin:0}
           <span class="date" id="vibHint"></span>
         </div>
         <label class="toggle">صوت خفيف مع كل تسبيحة<input type="checkbox" class="sw" id="tickSnd"></label>
-        <div class="date" style="margin-top:6px">رقم النسخة: ٣٫١</div>
+        <div class="date" style="margin-top:6px">رقم النسخة: ٣٫٣</div>
       </div>
     </aside>
   </div>
@@ -445,6 +455,11 @@ function render(){
   const pn=z.perPrayer?PRAYERS.find(([p])=>p===curPr(z))[1]+': ':'';
   $('zmeta').textContent=left>0?`${pn}باقي ${ar(left)}`:`${pn}اكتمل ✓`;
     const capped=!!z.cap&&left<=0;$('ring').classList.toggle('capped',capped);
+    {const nx=capped?nextUnfinished():null;
+     $('ring').classList.toggle('alldone',capped&&!nx);
+     $('ring').style.setProperty('--nc',nx?nx.color:'#888');
+     $('nextLbl').textContent=nx?`التالي: ${nx.name}`:'أكملت كل الأذكار ✓';$('nextArr').style.display=nx?'':'none';
+     $('ring').setAttribute('aria-label',capped?(nx?`اكتمل. انتقل إلى ${nx.name}`:'اكتمل. أكملت كل الأذكار'):'اضغط للتسبيح')}
     $('padLbl').textContent=capped?'اكتمل الهدف ✓':'اضغط هنا للتسبيح';$('hint').textContent=capped?'العدّ متوقف عند '+ar(z.target):'في أي حتة جوه المساحة دي';
   $('ringSvg').innerHTML=ringSvg(z);
   $('cnt').textContent=ar(cnt(z));
@@ -474,11 +489,10 @@ function nextUnfinished(){const i=S.azkar.indexOf(cur());for(let k=1;k<S.azkar.l
 function tap(sw){sw=sw===true;
   rollover();
   {const z=cur();if(z&&z.cap&&cnt(z)>=z.target){
+    const n=nextUnfinished();
+    if(n){S.cur=n.id;save();render();return}
     if(z.sound!==false)sndCapped();
     const r=$('mini');r.classList.remove('pulse');void r.offsetWidth;r.classList.add('pulse');
-    const n=z.perPrayer?null:nextUnfinished();
-    if(n)toast(`«${z.name}» اكتمل والعدّ متوقف عند ${ar(z.target)}`,'التالي',()=>{S.cur=n.id;save();render()});
-    else toast(`«${z.name}» اكتمل والعدّ متوقف عند ${ar(z.target)}`);
     render();return}}
   const z=cur(),c=cnt(z)+1;S.counts[kz(z)]=c;if(z.perPrayer)S.pp[z.id]=curPr(z);save();
   const ring=$('mini');
