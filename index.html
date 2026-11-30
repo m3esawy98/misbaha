@@ -58,11 +58,7 @@ h1{font:700 clamp(30px,5vw,44px)/1.05 "El Messiri",serif;margin:0}
 .bd .ck{position:relative;width:24px;height:24px;stroke:var(--c);stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round;transform:none}
 .chip .t{font-size:12px;line-height:1.3;text-align:center;max-width:100%;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--mute)}
 .chip.done .bd{background:color-mix(in srgb,var(--c) 14%,var(--card))}
-.chip[aria-pressed=true] .bd{background:var(--c);box-shadow:0 0 0 3px var(--bg),0 0 0 5.5px var(--c),0 8px 18px -6px var(--c)}
-.chip[aria-pressed=true] .bd b{color:#fff}
-.chip[aria-pressed=true] .bd .tk{stroke:#ffffff40}
-.chip[aria-pressed=true] .bd .pg{stroke:#fff}
-.chip[aria-pressed=true] .bd .ck{stroke:#fff}
+.chip[aria-pressed=true] .bd{box-shadow:0 0 0 3px var(--bg),0 0 0 5.5px var(--c)}
 .bd .vb{position:absolute;top:-3px;inset-inline-start:-3px;width:22px;height:22px;border-radius:50%;background:var(--card);border:1.5px solid var(--c);display:grid;place-items:center;z-index:1}
 .bd .vb svg{position:static;width:13px;height:13px;transform:none;stroke:var(--c);fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .seg.vz{grid-template-columns:repeat(2,minmax(0,1fr));display:grid}.seg.vz button{white-space:normal;line-height:1.3}.seg.vz button:first-child{grid-column:1/-1}
@@ -88,7 +84,7 @@ h1{font:700 clamp(30px,5vw,44px)/1.05 "El Messiri",serif;margin:0}
 .mc .zmeta{margin-top:4px;font-size:14px;font-weight:600;color:color-mix(in srgb,var(--c) 75%,var(--ink))}
 .perl{text-align:center;font-size:12px;color:var(--mute);min-height:1em;position:relative}
 .mini svg{width:100%;height:100%;overflow:visible}
-.ring{position:relative;display:grid;place-items:center;width:100%;height:clamp(110px,16vh,150px);margin:14px 0 0;border-radius:24px;background:var(--c);color:#fff;cursor:pointer;overflow:hidden;
+.ring{position:relative;display:grid;place-items:center;width:100%;height:clamp(150px,22vh,210px);margin:14px 0 0;border-radius:24px;background:var(--c);color:#fff;cursor:pointer;overflow:hidden;
   user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;box-shadow:0 16px 30px -18px var(--c);transition:transform .08s,background .3s}
 .ring:active{transform:scale(.985)}
 .ring .deco{display:none}
@@ -115,7 +111,7 @@ h1{font:700 clamp(30px,5vw,44px)/1.05 "El Messiri",serif;margin:0}
   .acts{padding:6px;margin-top:6px}
   .act{padding:4px 2px;gap:4px}
   .act .ic{width:42px;height:42px;border-radius:14px}
-  .ring{height:clamp(104px,15vh,140px);margin-top:10px}
+  .ring{height:clamp(150px,22vh,200px);margin-top:10px}
 }
 @media(max-width:600px) and (max-height:700px){.mini{width:min(52vw,200px)}}
 .of{color:var(--mute);font-size:15px}
@@ -140,6 +136,7 @@ h1{font:700 clamp(30px,5vw,44px)/1.05 "El Messiri",serif;margin:0}
 .btn{min-height:44px;padding:8px 18px;border-radius:14px;background:var(--bg2);border:1px solid var(--line);font-size:15px;display:inline-flex;align-items:center;gap:6px}
 .btn.pri{background:var(--c);border-color:var(--c);color:#fff}
 .btn.danger{color:#d9483b}
+.nav:disabled{opacity:.3;cursor:default}
 .nav{position:absolute;top:50%;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--bg2);border:1px solid var(--line);font-size:22px;transform:translateY(-50%)}
 .nav.prev{right:10px}.nav.next{left:10px}
 /* side */
@@ -260,7 +257,7 @@ h1{font:700 clamp(30px,5vw,44px)/1.05 "El Messiri",serif;margin:0}
           <span class="date" id="vibHint"></span>
         </div>
         <label class="toggle">صوت خفيف مع كل تسبيحة<input type="checkbox" class="sw" id="tickSnd"></label>
-        <div class="date" style="margin-top:6px">رقم النسخة: ٢٫٣</div>
+        <div class="date" style="margin-top:6px">رقم النسخة: ٢٫٤</div>
       </div>
     </aside>
   </div>
@@ -435,6 +432,7 @@ function render(){
   $('sum').innerHTML=`أنجزت <b>${ar(doneCount())}</b> من ${ar(S.azkar.length)} أهداف اليوم`;
   $('chips').innerHTML=S.azkar.map(x=>{const g=prog(x);return `<button class="chip${g.done?' done':''}" style="--c:${x.color}" data-id="${esc(x.id)}" aria-pressed="${x.id===z.id}" aria-label="${esc(x.name)}: ${x.perPrayer?ar(g.du)+' من ٥ صلوات':ar(cnt(x))+' من '+ar(x.target)}">${bead(x)}<span class="t">${esc(x.name)}</span></button>`}).join('');
   $('zname').textContent=z.name;
+  {const i=S.azkar.indexOf(z);$('prev').disabled=i<=0;$('next').disabled=i>=S.azkar.length-1}
   $('ztext').textContent=z.text||'';$('ztext').hidden=!z.text;
   $('prs').hidden=!z.perPrayer;
   if(z.perPrayer){const cp=curPr(z);$('prs').innerHTML=PRAYERS.map(([p,n])=>{const c=pc(z,p),ok=c>=z.target;return `<button class="pr ${ok?'ok':''}" data-p="${p}" aria-pressed="${p===cp}">${n}<small>${ok?'✓ تم':ar(c)+' / '+ar(z.target)}</small></button>`}).join('')}
@@ -523,7 +521,7 @@ document.addEventListener('keydown',e=>{
   if(e.code==='Space'||e.key==='Enter'&&(e.target===document.body||e.target.id==='ring')){e.preventDefault();tap()}
   if(e.key==='ArrowLeft')go(1);if(e.key==='ArrowRight')go(-1);
 });
-function go(d){const i=S.azkar.indexOf(cur());S.cur=S.azkar[(i+d+S.azkar.length)%S.azkar.length].id;save();render()}
+function go(d){const i=S.azkar.indexOf(cur()),j=i+d;if(j<0||j>=S.azkar.length)return;S.cur=S.azkar[j].id;save();render()}
 $('next').onclick=()=>go(1);$('prev').onclick=()=>go(-1);
 let sx=null;
 $('main').addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});
