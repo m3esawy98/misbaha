@@ -36,7 +36,10 @@ button{cursor:pointer;border:0;background:none}
 header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 h1{font:700 clamp(30px,5vw,44px)/1.05 "El Messiri",serif;margin:0}
 .date{color:var(--mute);font-size:14px}
-.sum{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 16px;font-size:14px;white-space:nowrap}
+.sum{font-size:14px;color:var(--mute);margin:-4px 0 8px}
+.newb{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:8px 16px 8px 18px;border-radius:999px;background:var(--acc);color:#fff;font-size:15px;font-weight:600;white-space:nowrap;box-shadow:0 8px 18px -8px var(--acc);transition:transform .1s}
+.newb svg{width:18px;height:18px;stroke:currentColor;stroke-width:2.6;fill:none;stroke-linecap:round}
+.newb:active{transform:scale(.95)}
 .sum b{color:var(--acc)}
 .ztext{font:400 clamp(18px,2.4vw,22px)/2 Amiri,"Readex Pro",serif;white-space:pre-line;max-height:9.5em;overflow:auto;margin:8px auto 0;max-width:40em;position:relative;padding:4px 10px;border-radius:14px;background:color-mix(in srgb,var(--c) 8%,transparent)}
 .prs{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:12px 0 2px;position:relative}
@@ -202,12 +205,11 @@ h1{font:700 clamp(30px,5vw,44px)/1.05 "El Messiri",serif;margin:0}
 <div class="wrap">
   <header>
     <div><h1>مسبحتي</h1><div class="date" id="date"></div></div>
-    <div class="sum" id="sum"></div>
+    <button class="newb" id="addBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>ذكر جديد</button>
   </header>
 
   <div class="bar">
     <div class="chips" id="chips" role="toolbar" aria-label="الأذكار"></div>
-    <button class="add" id="addBtn" aria-label="إضافة ذكر جديد"><span>+</span>جديد</button>
   </div>
 
   <div class="stage">
@@ -237,6 +239,7 @@ h1{font:700 clamp(30px,5vw,44px)/1.05 "El Messiri",serif;margin:0}
     <aside class="side">
       <div class="panel">
         <h2>أهداف اليوم <span class="date" id="pct"></span></h2>
+        <div class="sum" id="sum"></div>
         <div id="goals"></div>
       </div>
       <div class="panel">
@@ -257,7 +260,7 @@ h1{font:700 clamp(30px,5vw,44px)/1.05 "El Messiri",serif;margin:0}
           <span class="date" id="vibHint"></span>
         </div>
         <label class="toggle">صوت خفيف مع كل تسبيحة<input type="checkbox" class="sw" id="tickSnd"></label>
-        <div class="date" style="margin-top:6px">رقم النسخة: ٢٫٧</div>
+        <div class="date" style="margin-top:6px">رقم النسخة: ٢٫٨</div>
       </div>
     </aside>
   </div>
@@ -431,7 +434,7 @@ function render(){
   const z=cur();
   document.documentElement.style.setProperty('--c',z.color);
   $('date').textContent=new Date().toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'});
-  $('sum').innerHTML=`أنجزت <b>${ar(doneCount())}</b> من ${ar(S.azkar.length)} أهداف اليوم`;
+  $('sum').innerHTML=`أنجزت <b>${ar(doneCount())}</b> من ${ar(S.azkar.length)} أذكار`;
   $('chips').innerHTML=S.azkar.map(x=>{const g=prog(x);return `<button class="chip${g.done?' done':''}" style="--c:${x.color}" data-id="${esc(x.id)}" aria-pressed="${x.id===z.id}" aria-label="${esc(x.name)}: ${x.perPrayer?ar(g.du)+' من ٥ صلوات':ar(cnt(x))+' من '+ar(x.target)}">${bead(x)}<span class="t">${esc(x.name)}</span></button>`}).join('');
   $('zname').textContent=z.name;
   {const i=S.azkar.indexOf(z);$('prev').disabled=i<=0;$('next').disabled=i>=S.azkar.length-1}
