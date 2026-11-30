@@ -79,9 +79,9 @@ h1{font:700 clamp(30px,5vw,44px)/1.05 "El Messiri",serif;margin:0}
 .zhead .nav{position:static;transform:none}
 .disp{display:flex;justify-content:center;margin:8px 0 0;position:relative}
 .mini{position:relative;width:min(72vw,320px);aspect-ratio:1;flex:none}
-.mc{position:absolute;inset:0;display:grid;place-content:center;text-align:center;pointer-events:none}
+.mc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none;padding:0 22%}
 .mc .cnt{font-size:clamp(58px,17vw,92px)}
-.mc .zmeta{margin-top:4px;font-size:14px;font-weight:600;color:color-mix(in srgb,var(--c) 75%,var(--ink))}
+.mc .zmeta{margin-top:4px;font-size:clamp(11px,3.4vw,14px);line-height:1.35;text-wrap:balance;max-width:100%;font-weight:600;color:color-mix(in srgb,var(--c) 75%,var(--ink))}
 .perl{text-align:center;font-size:12px;color:var(--mute);min-height:1em;position:relative}
 .mini svg{width:100%;height:100%;overflow:visible}
 .ring{position:relative;display:grid;place-items:center;width:100%;height:clamp(150px,22vh,210px);margin:14px 0 0;border-radius:24px;background:var(--c);color:#fff;cursor:pointer;overflow:hidden;
@@ -257,7 +257,7 @@ h1{font:700 clamp(30px,5vw,44px)/1.05 "El Messiri",serif;margin:0}
           <span class="date" id="vibHint"></span>
         </div>
         <label class="toggle">صوت خفيف مع كل تسبيحة<input type="checkbox" class="sw" id="tickSnd"></label>
-        <div class="date" style="margin-top:6px">رقم النسخة: ٢٫٤</div>
+        <div class="date" style="margin-top:6px">رقم النسخة: ٢٫٥</div>
       </div>
     </aside>
   </div>
@@ -437,8 +437,8 @@ function render(){
   $('prs').hidden=!z.perPrayer;
   if(z.perPrayer){const cp=curPr(z);$('prs').innerHTML=PRAYERS.map(([p,n])=>{const c=pc(z,p),ok=c>=z.target;return `<button class="pr ${ok?'ok':''}" data-p="${p}" aria-pressed="${p===cp}">${n}<small>${ok?'✓ تم':ar(c)+' / '+ar(z.target)}</small></button>`}).join('')}
   const left=z.target-cnt(z);
-  const pn=z.perPrayer?' — '+PRAYERS.find(([p])=>p===curPr(z))[1]:'';
-  $('zmeta').textContent=left>0?`باقي ${ar(left)}${pn}`:`ما شاء الله، اكتمل${pn}`;
+  const pn=z.perPrayer?PRAYERS.find(([p])=>p===curPr(z))[1]+': ':'';
+  $('zmeta').textContent=left>0?`${pn}باقي ${ar(left)}`:`${pn}اكتمل ✓`;
     const capped=!!z.cap&&left<=0;$('ring').classList.toggle('capped',capped);
     $('padLbl').textContent=capped?'اكتمل الهدف ✓':'اضغط هنا للتسبيح';$('hint').textContent=capped?'العدّ متوقف عند '+ar(z.target):'في أي حتة جوه المساحة دي';
   $('ringSvg').innerHTML=ringSvg(z);
