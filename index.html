@@ -101,7 +101,8 @@ h1{font:700 clamp(30px,5vw,44px)/1.05 "El Messiri",serif;margin:0}
 .ring.capped .donebox{display:flex;align-items:center;justify-content:center;gap:8px;font-size:16px;font-weight:600;color:color-mix(in srgb,var(--c) 75%,var(--ink));pointer-events:none;padding:8px}
 .donebox svg{width:28px;height:28px;flex:none;border-radius:50%;background:var(--c);stroke:#fff;fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;padding:4px}
 .donebox svg circle{display:none}
-.ring.capped .nextbar{display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:10px 14px;background:color-mix(in srgb,var(--nc) 20%,var(--card));border-top:1.5px solid color-mix(in srgb,var(--nc) 40%,transparent);color:color-mix(in srgb,var(--nc) 62%,var(--ink));font-size:16px;font-weight:600;pointer-events:none;text-align:center}
+.ring.capped .nextbar{display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:10px 14px;background:color-mix(in srgb,var(--nc) 20%,var(--card));border-top:1.5px solid color-mix(in srgb,var(--nc) 40%,transparent);color:color-mix(in srgb,var(--nc) 62%,var(--ink));font-size:16px;font-weight:600;text-align:center;cursor:pointer}
+.ring.capped .nextbar:active{filter:brightness(.95)}
 .nextbar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
 .nextbar svg{width:30px;height:30px;padding:6px;border-radius:50%;background:var(--nc);stroke:#fff;fill:none;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .ring.capped.alldone .nextbar{background:var(--bg2);color:var(--mute);border-top-color:var(--line)}
@@ -270,7 +271,7 @@ h1{font:700 clamp(30px,5vw,44px)/1.05 "El Messiri",serif;margin:0}
           <span class="date" id="vibHint"></span>
         </div>
         <label class="toggle">صوت خفيف مع كل تسبيحة<input type="checkbox" class="sw" id="tickSnd"></label>
-        <div class="date" style="margin-top:6px">رقم النسخة: ٣٫٣</div>
+        <div class="date" style="margin-top:6px">رقم النسخة: ٣٫٤</div>
       </div>
     </aside>
   </div>
@@ -489,8 +490,6 @@ function nextUnfinished(){const i=S.azkar.indexOf(cur());for(let k=1;k<S.azkar.l
 function tap(sw){sw=sw===true;
   rollover();
   {const z=cur();if(z&&z.cap&&cnt(z)>=z.target){
-    const n=nextUnfinished();
-    if(n){S.cur=n.id;save();render();return}
     if(z.sound!==false)sndCapped();
     const r=$('mini');r.classList.remove('pulse');void r.offsetWidth;r.classList.add('pulse');
     render();return}}
@@ -522,7 +521,9 @@ $('ring').addEventListener('touchstart',e=>{const t=e.touches[0];tp={x:t.clientX
 $('ring').addEventListener('touchmove',e=>{if(!tp)return;const t=e.touches[0];if(Math.abs(t.clientX-tp.x)>TOL||Math.abs(t.clientY-tp.y)>TOL)moved=true},{passive:true});
 $('ring').addEventListener('touchcancel',()=>{moved=true},{passive:true});
 $('hsw').addEventListener('change',e=>{e.stopPropagation();if(moved){moved=false;return}tap(true)});
-$('ring').addEventListener('click',e=>{if(e.target===$('hsw'))return;if(moved){e.preventDefault();moved=false;return}if($('hsw').disabled){e.preventDefault();tap()}});
+$('ring').addEventListener('click',e=>{if(e.target===$('hsw'))return;if(moved){e.preventDefault();moved=false;return}
+  if(e.target.closest('.nextbar')&&$('ring').classList.contains('capped')){e.preventDefault();const n=nextUnfinished();if(n){S.cur=n.id;save();render()}else{const z=cur();if(z&&z.sound!==false)sndCapped()}return}
+ if($('hsw').disabled){e.preventDefault();tap()}});
 /* سفاري على الآيفون بيهتز بس لما المستخدم نفسه يلمس مفتاح switch.
    فبنشغّل المفتاح الشفاف فوق الدايرة بس قبل الضغطة اللي هتوصّل لهدف مرحلي أو نهائي،
    وباقي الضغطات بتروح للدايرة العادية من غير اهتزاز */
