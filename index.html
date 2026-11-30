@@ -257,7 +257,7 @@ h1{font:700 clamp(30px,5vw,44px)/1.05 "El Messiri",serif;margin:0}
           <span class="date" id="vibHint"></span>
         </div>
         <label class="toggle">صوت خفيف مع كل تسبيحة<input type="checkbox" class="sw" id="tickSnd"></label>
-        <div class="date" style="margin-top:6px">رقم النسخة: ٢٫٦</div>
+        <div class="date" style="margin-top:6px">رقم النسخة: ٢٫٧</div>
       </div>
     </aside>
   </div>
@@ -498,8 +498,14 @@ function tap(sw){sw=sw===true;
   render();
 }
 /* الآيفون: اللمسة على الدايرة بتقلب مفتاح switch مخفي، فسفاري يهزّ الموبايل، وبعدين نعدّ */
-$('hsw').addEventListener('change',e=>{e.stopPropagation();tap(true)});
-$('ring').addEventListener('click',e=>{if(e.target===$('hsw'))return;if($('hsw').disabled){e.preventDefault();tap()}});
+/* العدّ بالضغط بس: لو الصباع اتحرك (سحب في أي اتجاه) ما بنعدّش */
+let tp=null,moved=false;
+const TOL=12;
+$('ring').addEventListener('touchstart',e=>{const t=e.touches[0];tp={x:t.clientX,y:t.clientY};moved=e.touches.length>1},{passive:true});
+$('ring').addEventListener('touchmove',e=>{if(!tp)return;const t=e.touches[0];if(Math.abs(t.clientX-tp.x)>TOL||Math.abs(t.clientY-tp.y)>TOL)moved=true},{passive:true});
+$('ring').addEventListener('touchcancel',()=>{moved=true},{passive:true});
+$('hsw').addEventListener('change',e=>{e.stopPropagation();if(moved){moved=false;return}tap(true)});
+$('ring').addEventListener('click',e=>{if(e.target===$('hsw'))return;if(moved){e.preventDefault();moved=false;return}if($('hsw').disabled){e.preventDefault();tap()}});
 /* سفاري على الآيفون بيهتز بس لما المستخدم نفسه يلمس مفتاح switch.
    فبنشغّل المفتاح الشفاف فوق الدايرة بس قبل الضغطة اللي هتوصّل لهدف مرحلي أو نهائي،
    وباقي الضغطات بتروح للدايرة العادية من غير اهتزاز */
@@ -526,9 +532,6 @@ document.addEventListener('keydown',e=>{
 });
 function go(d){const i=S.azkar.indexOf(cur()),j=i+d;if(j<0||j>=S.azkar.length)return;S.cur=S.azkar[j].id;save();render()}
 $('next').onclick=()=>go(1);$('prev').onclick=()=>go(-1);
-let sx=null;
-$('main').addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});
-$('main').addEventListener('touchend',e=>{if(sx==null)return;const dx=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)>70)go(dx>0?1:-1)});
 const pick=e=>{const b=e.target.closest('[data-id]');if(b){S.cur=b.dataset.id;save();render()}};
 $('chips').onclick=pick;$('goals').onclick=pick;
 $('prs').onclick=e=>{const b=e.target.closest('[data-p]');if(b){S.pp[cur().id]=b.dataset.p;save();render()}};
