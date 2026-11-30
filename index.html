@@ -295,7 +295,7 @@ h1{font:700 clamp(30px,5vw,44px)/1.05 "El Messiri",serif;margin:0}
           <span class="date" id="vibHint"></span>
         </div>
         <label class="toggle">صوت خفيف مع كل تسبيحة<input type="checkbox" class="sw" id="tickSnd"></label>
-        <div class="date" style="margin-top:6px">رقم النسخة: ٤٫٣</div>
+        <div class="date" style="margin-top:6px">رقم النسخة: ٤٫٤</div>
       </div>
     </aside>
   </div>
@@ -404,17 +404,45 @@ const doneCount=()=>S.azkar.filter(z=>prog(z).done).length;
 const unitStat=()=>S.azkar.reduce((a,z)=>{const p=prog(z);a.d+=p.du;a.t+=p.units;return a},{d:0,t:0});
 
 /* audio + vibration */
-let ac;
-function tone(f,start,dur,vol){
+/* الصوت: الآيفون بيوقف الـ AudioContext لما التطبيق يروح للخلفية أو الشاشة تقفل أو تيجي مكالمة،
+   وساعات ما بيرجعش. فبنعمل context جديد بعد أي رجوع من الخلفية، وبنصحّيه مع كل لمسة */
+let ac=null,acStale=false;
+function audio(){
   try{
-    ac=ac||new (window.AudioContext||window.webkitAudioContext)();
-    if(ac.state==='suspended')ac.resume();
-    const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+start;
+    if(ac&&(acStale||ac.state==='closed')){try{ac.close()}catch(e){}ac=null}
+    acStale=false;
+    if(!ac){
+      const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;
+      try{if(navigator.audioSession)navigator.audioSession.type='ambient'}catch(e){}
+      ac=new AC();
+      const b=ac.createBuffer(1,1,22050),src=ac.createBufferSource();src.buffer=b;src.connect(ac.destination);src.start(0);
+    }
+    if(ac.state!=='running'){const p=ac.resume();if(p&&p.catch)p.catch(()=>{})}
+    return ac;
+  }catch(e){return null}
+}
+function tone(f,start,dur,vol){
+  const c=audio();if(!c)return;
+  const play=()=>{try{
+    const o=c.createOscillator(),g=c.createGain(),t=c.currentTime+start;
     o.type='sine';o.frequency.value=f;
     g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
-    o.connect(g).connect(ac.destination);o.start(t);o.stop(t+dur+.05);
-  }catch(e){}
+    o.connect(g).connect(c.destination);o.start(t);o.stop(t+dur+.05);
+  }catch(e){}};
+  if(c.state==='running')play();
+  else{
+    let done=false;const go=()=>{if(!done){done=true;play()}};
+    try{c.resume().then(go).catch(()=>{})}catch(e){}
+    /* لو ما صحيش خلال ربع ثانية، نعمل context جديد ونجرب تاني */
+    setTimeout(()=>{if(!done&&c.state!=='running'){acStale=true;const n=audio();if(n){ac=n;done=true;try{const o=n.createOscillator(),g=n.createGain(),t=n.currentTime+.01;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(n.destination);o.start(t);o.stop(t+dur+.05)}catch(e){}}}},250);
+  }
 }
+document.addEventListener('visibilitychange',()=>{if(document.hidden)acStale=true});
+window.addEventListener('pageshow',e=>{if(e.persisted)acStale=true});
+window.addEventListener('focus',()=>{if(ac&&ac.state!=='running')acStale=true});
+/* أول لمسة بعد الرجوع بتجهّز الصوت قبل ما نحتاجه */
+document.addEventListener('touchstart',()=>{if(!ac||acStale||ac.state!=='running')audio()},{passive:true,capture:true});
+document.addEventListener('mousedown',()=>{if(!ac||acStale||ac.state!=='running')audio()},{capture:true});
 /* الاهتزاز: أندرويد عن طريق vibrate، والآيفون (iOS 18+) عن طريق مفتاح switch
    — سفاري بيعمل اهتزاز خفيف كل ما مفتاح switch يتقلب (نفس طريقة تطبيق العادات) */
 const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform));
