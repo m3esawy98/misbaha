@@ -75,7 +75,7 @@ h1{font:700 clamp(30px,5vw,44px)/1.05 "El Messiri",serif;margin:0}
 .main::before{content:"";position:absolute;inset:-40% -20% auto;height:70%;background:radial-gradient(closest-side,color-mix(in srgb,var(--c) 22%,transparent),transparent);pointer-events:none}
 .zname{font:700 clamp(26px,4.4vw,40px)/1.25 "El Messiri",serif;margin:4px 0 2px;text-wrap:balance;position:relative}
 .zmeta{color:var(--mute);font-size:14px;position:relative}
-.hsw{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:.011;border-radius:28px;z-index:3;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.hsw{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:.011;border-radius:50%;z-index:3;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .hsw:disabled{pointer-events:none}
 .hsw:focus,.hsw:focus-visible{outline:none}
 .zhead{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:8px;position:relative}
@@ -87,26 +87,44 @@ h1{font:700 clamp(30px,5vw,44px)/1.05 "El Messiri",serif;margin:0}
 .mc .zmeta{margin-top:4px;font-size:clamp(11px,3.4vw,14px);line-height:1.35;text-wrap:balance;max-width:100%;font-weight:600;color:color-mix(in srgb,var(--c) 75%,var(--ink))}
 .perl{text-align:center;font-size:12px;color:var(--mute);min-height:1em;position:relative}
 .mini svg{width:100%;height:100%;overflow:visible}
-.ring{position:relative;display:grid;place-items:center;width:100%;height:clamp(150px,22vh,210px);margin:14px 0 0;border-radius:24px;background:var(--c);color:#fff;cursor:pointer;overflow:hidden;
-  user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;box-shadow:0 16px 30px -18px var(--c);transition:transform .08s,background .3s}
-.ring:active{transform:scale(.985)}
+.cluster{--pad:clamp(132px,36vw,168px);--r:calc(var(--pad) / 2 + 66px);position:relative;width:calc(var(--r) * 2 + 60px);max-width:100%;height:calc(var(--r) * 2 + 20px);margin:0 auto}
+.cluster .act{position:absolute;left:50%;top:50%;width:64px;padding:0;transform:translate(-50%,-50%) rotate(var(--a)) translate(var(--r)) rotate(calc(var(--a) * -1))}
+.cluster .act .ic{border-radius:50%!important;width:52px;height:52px;color:#fff;
+  background:radial-gradient(circle at 34% 28%,color-mix(in srgb,var(--k) 50%,#fff) 0,var(--k) 46%,color-mix(in srgb,var(--k) 68%,#000) 100%);
+  box-shadow:inset 0 -4px 7px color-mix(in srgb,var(--k) 55%,#000),inset 0 3px 5px rgba(255,255,255,.4),0 7px 12px -5px color-mix(in srgb,var(--k) 65%,#000);
+  transition:transform .08s,box-shadow .08s}
+.cluster .act .ic svg{filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}
+.cluster .act:active .ic{transform:translateY(2px) scale(.95);box-shadow:inset 0 -2px 4px color-mix(in srgb,var(--k) 55%,#000),inset 0 4px 7px rgba(0,0,0,.18),0 2px 5px -3px color-mix(in srgb,var(--k) 65%,#000)}
+.cluster .act.undo{--k:#3b8ad9}.cluster .act.reset{--k:#e5534b}.cluster .act.cut{--k:#f0a12c}.cluster .act.edit{--k:#5b7184}
+.cluster .act.reset.armed .ic{--k:#c62f28;box-shadow:0 0 0 4px rgba(229,83,75,.3),inset 0 -4px 7px #7a1813,inset 0 3px 5px rgba(255,255,255,.35)}
+.cluster .act span:last-child{font-size:12px;color:var(--ink)}
+.c-tr{--a:-45deg}.c-br{--a:45deg}.c-tl{--a:-135deg}.c-bl{--a:135deg}
+.cluster .ring{position:absolute;left:50%;top:50%;margin:calc(var(--pad) / -2) 0 0 calc(var(--pad) / -2)}
+.ring{--pad:inherit;position:relative;display:grid;place-items:center;width:var(--pad);height:var(--pad);border-radius:50%;cursor:pointer;overflow:hidden;outline-offset:6px;color:#fff;
+  background:radial-gradient(circle at 34% 28%,color-mix(in srgb,var(--c) 55%,#fff) 0,var(--c) 42%,color-mix(in srgb,var(--c) 72%,#000) 100%);
+  user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
+  box-shadow:inset 0 -8px 14px color-mix(in srgb,var(--c) 55%,#000),inset 0 6px 10px rgba(255,255,255,.35),0 0 0 6px var(--card),0 0 0 8px color-mix(in srgb,var(--c) 30%,transparent),0 16px 26px -10px color-mix(in srgb,var(--c) 70%,#000);
+  transition:transform .08s,box-shadow .08s}
+.ring .padtxt{text-shadow:0 1px 2px rgba(0,0,0,.25)}
+.ring:active{transform:translateY(3px) scale(.97);box-shadow:inset 0 -3px 8px color-mix(in srgb,var(--c) 55%,#000),inset 0 8px 14px rgba(0,0,0,.18),0 0 0 6px var(--card),0 0 0 8px color-mix(in srgb,var(--c) 30%,transparent),0 6px 12px -6px color-mix(in srgb,var(--c) 70%,#000)}
 .ring .deco{display:none}
 .padtxt{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;pointer-events:none;text-align:center}
 .padtxt svg{width:30px;height:30px;stroke:#fff;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.padtxt b{font:700 clamp(20px,4vw,24px)/1.2 "Readex Pro",sans-serif}
+.padtxt b{font:700 clamp(18px,4.6vw,22px)/1.2 "Readex Pro",sans-serif}
 .ring .hint{display:none;font-size:13px}.ring.capped .hint{display:block}
-.donebox,.nextbar{display:none}
-.ring.capped{background:color-mix(in srgb,var(--c) 9%,var(--card));color:var(--ink);box-shadow:none;border:1.5px solid color-mix(in srgb,var(--c) 35%,var(--line));grid-template-rows:minmax(0,1fr) auto;place-items:stretch;cursor:pointer}
+.donebox{display:none}
+.ring.capped{background:color-mix(in srgb,var(--c) 12%,var(--card));transform:none;color:var(--ink);box-shadow:0 0 0 7px var(--card),0 0 0 9px color-mix(in srgb,var(--c) 35%,transparent);border:2px dashed color-mix(in srgb,var(--c) 45%,var(--line));cursor:pointer}
 .ring.capped .padtxt{display:none}
-.ring.capped .donebox{display:flex;align-items:center;justify-content:center;gap:8px;font-size:16px;font-weight:600;color:color-mix(in srgb,var(--c) 75%,var(--ink));pointer-events:none;padding:8px}
+.ring.capped .donebox{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:16px;font-weight:600;color:color-mix(in srgb,var(--c) 75%,var(--ink));pointer-events:none;padding:8px}
 .donebox svg{width:28px;height:28px;flex:none;border-radius:50%;background:var(--c);stroke:#fff;fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;padding:4px}
 .donebox svg circle{display:none}
-.ring.capped .nextbar{display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:10px 14px;background:color-mix(in srgb,var(--nc) 20%,var(--card));border-top:1.5px solid color-mix(in srgb,var(--nc) 40%,transparent);color:color-mix(in srgb,var(--nc) 62%,var(--ink));font-size:16px;font-weight:600;text-align:center;cursor:pointer}
-.ring.capped .nextbar:active{filter:brightness(.95)}
-.nextbar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
-.nextbar svg{width:30px;height:30px;padding:6px;border-radius:50%;background:var(--nc);stroke:#fff;fill:none;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
-.ring.goback .nextbar svg{transform:scaleX(-1)}
-.ring.capped.alldone .nextbar{background:var(--bg2);color:var(--mute);border-top-color:var(--line)}
+.donebox small{font-size:12px;font-weight:400;color:var(--mute)}
+.nextbtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;max-width:460px;margin:14px auto 0;min-height:54px;padding:8px 14px;border-radius:18px;background:color-mix(in srgb,var(--nc) 20%,var(--card));border:1.5px solid color-mix(in srgb,var(--nc) 40%,transparent);color:color-mix(in srgb,var(--nc) 62%,var(--ink));font-size:16px;font-weight:600;text-align:center}
+.nextbtn:active{filter:brightness(.95)}
+.nextbtn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.nextbtn svg{width:30px;height:30px;padding:6px;border-radius:50%;background:var(--nc);stroke:#fff;fill:none;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.nextbtn.goback svg{transform:scaleX(-1)}
+.nextbtn.alldone{background:var(--bg2);color:var(--mute);border-color:var(--line)}
 .cnt{font:700 clamp(64px,15vw,96px)/1 "Readex Pro",sans-serif;font-variant-numeric:tabular-nums}
 .prs{flex-wrap:nowrap;gap:4px;max-width:420px;margin-inline:auto}.prs .pr{flex:1 1 0;min-width:0;padding:4px 2px;font-size:13px}.prs .pr small{font-size:11px}
 @media(max-width:600px){
@@ -124,7 +142,7 @@ h1{font:700 clamp(30px,5vw,44px)/1.05 "El Messiri",serif;margin:0}
   .acts{padding:6px;margin-top:6px}
   .act{padding:4px 2px;gap:4px}
   .act .ic{width:42px;height:42px;border-radius:14px}
-  .ring{height:clamp(135px,20vh,180px);margin-top:10px}
+  .cluster{--pad:clamp(124px,35vw,150px);--r:calc(var(--pad) / 2 + 60px);margin-top:0}
 }
 @media(max-width:600px) and (max-height:700px){.mini{width:min(52vw,200px)}}
 .of{color:var(--mute);font-size:15px}
@@ -238,19 +256,19 @@ h1{font:700 clamp(30px,5vw,44px)/1.05 "El Messiri",serif;margin:0}
         </div>
       </div>
       <div class="perl" id="perLbl"></div>
-      <div class="acts">
-        <button class="act undo" id="undo"><span class="ic"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></span><span>تراجع</span></button>
-        <button class="act reset" id="reset"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></span><span class="lb">تصفير</span></button>
-        <button class="act cut" id="splitBtn"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4L8.1 15.9M14.5 14.5L20 20M8.1 8.1L12 12"/></svg></span><span>التقسيم</span></button>
-        <button class="act edit" id="edit"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg></span><span>تعديل</span></button>
-      </div>
+      <div class="cluster">
+        <button class="act undo c-tr" id="undo"><span class="ic"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></span><span>تراجع</span></button>
+        <button class="act reset c-tl" id="reset"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></span><span class="lb">تصفير</span></button>
       <label class="ring" id="ring" role="button" tabindex="0" aria-label="اضغط للتسبيح">
         <input type="checkbox" switch class="hsw" id="hsw" tabindex="-1" aria-hidden="true">
         <svg class="deco" viewBox="0 0 300 300" aria-hidden="true"><g fill="#fff"><circle cx="280.0" cy="150.0" r="9"/><circle cx="272.2" cy="194.5" r="9"/><circle cx="249.6" cy="233.6" r="9"/><circle cx="215.0" cy="262.6" r="9"/><circle cx="172.6" cy="278.0" r="9"/><circle cx="127.4" cy="278.0" r="9"/><circle cx="85.0" cy="262.6" r="9"/><circle cx="50.4" cy="233.6" r="9"/><circle cx="27.8" cy="194.5" r="9"/><circle cx="20.0" cy="150.0" r="9"/><circle cx="27.8" cy="105.5" r="9"/><circle cx="50.4" cy="66.4" r="9"/><circle cx="85.0" cy="37.4" r="9"/><circle cx="127.4" cy="22.0" r="9"/><circle cx="172.6" cy="22.0" r="9"/><circle cx="215.0" cy="37.4" r="9"/><circle cx="249.6" cy="66.4" r="9"/><circle cx="272.2" cy="105.5" r="9"/></g></svg>
-        <span class="padtxt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12"/><path d="M11 11.5v-2a1.5 1.5 0 0 1 3 0V12"/><path d="M14 10.5a1.5 1.5 0 0 1 3 0V12"/><path d="M17 11.5a1.5 1.5 0 0 1 3 0V16a6 6 0 0 1-6 6h-2 .208a6 6 0 0 1-5.012-2.7L7 19c-.312-.479-1.407-2.388-3.286-5.728a1.5 1.5 0 0 1 .536-2.022 1.867 1.867 0 0 1 2.28.28L8 13"/></svg><b id="padLbl">اضغط هنا للتسبيح</b><span class="hint" id="hint">في أي حتة جوه المساحة دي</span></span>
-        <span class="donebox"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></svg>اكتمل — العدّ متوقف</span>
-        <span class="nextbar"><span id="nextLbl"></span><svg id="nextArr" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></span>
+        <span class="padtxt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12"/><path d="M11 11.5v-2a1.5 1.5 0 0 1 3 0V12"/><path d="M14 10.5a1.5 1.5 0 0 1 3 0V12"/><path d="M17 11.5a1.5 1.5 0 0 1 3 0V16a6 6 0 0 1-6 6h-2 .208a6 6 0 0 1-5.012-2.7L7 19c-.312-.479-1.407-2.388-3.286-5.728a1.5 1.5 0 0 1 .536-2.022 1.867 1.867 0 0 1 2.28.28L8 13"/></svg><b id="padLbl">اضغط</b><span class="hint" id="hint">في أي حتة جوه المساحة دي</span></span>
+        <span class="donebox"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></svg><b>اكتمل</b><small>العدّ متوقف</small></span>
       </label>
+        <button class="act cut c-br" id="splitBtn"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4L8.1 15.9M14.5 14.5L20 20M8.1 8.1L12 12"/></svg></span><span>التقسيم</span></button>
+        <button class="act edit c-bl" id="edit"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg></span><span>تعديل</span></button>
+      </div>
+      <button type="button" class="nextbtn" id="nextBtn" hidden><span id="nextLbl"></span><svg id="nextArr" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
     </section>
 
     <aside class="side">
@@ -277,7 +295,7 @@ h1{font:700 clamp(30px,5vw,44px)/1.05 "El Messiri",serif;margin:0}
           <span class="date" id="vibHint"></span>
         </div>
         <label class="toggle">صوت خفيف مع كل تسبيحة<input type="checkbox" class="sw" id="tickSnd"></label>
-        <div class="date" style="margin-top:6px">رقم النسخة: ٣٫٩</div>
+        <div class="date" style="margin-top:6px">رقم النسخة: ٤٫٣</div>
       </div>
     </aside>
   </div>
@@ -463,11 +481,11 @@ function render(){
   $('zmeta').textContent=left>0?`${pn}باقي ${ar(left)}`:`${pn}اكتمل ✓`;
     const capped=!!z.cap&&left<=0;$('ring').classList.toggle('capped',capped);
     {const ah=capped?aheadUnfinished():null,bh=capped&&!ah?behindUnfinished():null,nx=ah||bh;
-     $('ring').classList.toggle('alldone',capped&&!nx);$('ring').classList.toggle('goback',!!bh);
-     $('ring').style.setProperty('--nc',nx?nx.color:'#888');
+     const nb=$('nextBtn');nb.hidden=!capped;nb.classList.toggle('alldone',capped&&!nx);nb.classList.toggle('goback',!!bh);
+     nb.style.setProperty('--nc',nx?nx.color:'#888');
      $('nextLbl').textContent=ah?`التالي: ${ah.name}`:bh?`لسه فاضل قبله: ${bh.name}`:'أكملت كل الأذكار ✓';$('nextArr').style.display=nx?'':'none';
-     $('ring').setAttribute('aria-label',capped?(nx?`اكتمل. انتقل إلى ${nx.name}`:'اكتمل. أكملت كل الأذكار'):'اضغط للتسبيح')}
-    $('padLbl').textContent=capped?'اكتمل الهدف ✓':'اضغط هنا للتسبيح';$('hint').textContent=capped?'العدّ متوقف عند '+ar(z.target):'في أي حتة جوه المساحة دي';
+     $('ring').setAttribute('aria-label',capped?'اكتمل والعدّ متوقف':'اضغط للتسبيح')}
+    $('padLbl').textContent='اضغط';$('hint').textContent=capped?'العدّ متوقف عند '+ar(z.target):'في أي حتة جوه المساحة دي';
   $('ringSvg').innerHTML=ringSvg(z);
   $('cnt').textContent=ar(cnt(z));
   $('of').textContent='من '+ar(z.target);
@@ -533,7 +551,6 @@ $('ring').addEventListener('touchmove',e=>{if(!tp)return;const t=e.touches[0];if
 $('ring').addEventListener('touchcancel',()=>{moved=true},{passive:true});
 $('hsw').addEventListener('change',e=>{e.stopPropagation();if(moved){moved=false;return}tap(true)});
 $('ring').addEventListener('click',e=>{if(e.target===$('hsw'))return;if(moved){e.preventDefault();moved=false;return}
-  if(e.target.closest('.nextbar')&&$('ring').classList.contains('capped')){e.preventDefault();const n=nextUnfinished();if(n){S.cur=n.id;save();render()}else{const z=cur();if(z&&z.sound!==false)sndCapped()}return}
  if($('hsw').disabled){e.preventDefault();tap()}});
 /* سفاري على الآيفون بيهتز بس لما المستخدم نفسه يلمس مفتاح switch.
    فبنشغّل المفتاح الشفاف فوق الدايرة بس قبل الضغطة اللي هتوصّل لهدف مرحلي أو نهائي،
@@ -583,6 +600,7 @@ function drawDots(){
  $('pdots').addEventListener('click',e=>{const b=e.target.closest('[data-pg]');if(!b)return;const el=$('chips'),W=el.clientWidth,dir=getComputedStyle(el).direction==='rtl'?-1:1;
    el.scrollTo({left:dir*Math.min(+b.dataset.pg*(W-8+6),el.scrollWidth-W),behavior:'smooth'})});}
 function go(d){const i=S.azkar.indexOf(cur()),j=i+d;if(j<0||j>=S.azkar.length)return;S.cur=S.azkar[j].id;save();render()}
+$('nextBtn').onclick=()=>{const n=nextUnfinished();if(n){S.cur=n.id;save();render()}else{const z=cur();if(z&&z.sound!==false)sndCapped()}};
 $('next').onclick=()=>go(1);$('prev').onclick=()=>go(-1);
 const pick=e=>{const b=e.target.closest('[data-id]');if(b){S.cur=b.dataset.id;save();render()}};
 $('chips').onclick=pick;$('goals').onclick=pick;
