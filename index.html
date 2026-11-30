@@ -200,6 +200,10 @@ h1{font:700 clamp(30px,5vw,44px)/1.05 "El Messiri",serif;margin:0}
 .split b{font:700 16px "El Messiri",serif}
 .in.sm{width:86px;flex:none;text-align:center;min-height:42px}
 [hidden]{display:none!important}
+.pdots{display:flex;justify-content:center;gap:0;margin:-4px 0 6px}
+.pdots button{width:20px;height:18px;display:grid;place-items:center;padding:0}
+.pdots i{display:block;width:7px;height:7px;border-radius:4px;background:var(--line);transition:width .25s,background .25s}
+.pdots button.on{width:30px}.pdots button.on i{width:20px;background:var(--c)}
 .segs{display:flex;height:26px;border-radius:9px;overflow:hidden;gap:2px;direction:rtl}
 .segs span{display:grid;place-items:center;font-size:12px;color:#fff;background:var(--acc);white-space:nowrap;overflow:hidden}
 .segs span:nth-child(even){background:#f2b33d}.segs span.rest{background:var(--line);color:var(--ink)}
@@ -220,6 +224,7 @@ h1{font:700 clamp(30px,5vw,44px)/1.05 "El Messiri",serif;margin:0}
   <div class="bar">
     <div class="chips" id="chips" role="toolbar" aria-label="الأذكار"></div>
   </div>
+  <div class="pdots" id="pdots" hidden></div>
 
   <div class="stage">
     <section class="main" id="main">
@@ -271,7 +276,7 @@ h1{font:700 clamp(30px,5vw,44px)/1.05 "El Messiri",serif;margin:0}
           <span class="date" id="vibHint"></span>
         </div>
         <label class="toggle">صوت خفيف مع كل تسبيحة<input type="checkbox" class="sw" id="tickSnd"></label>
-        <div class="date" style="margin-top:6px">رقم النسخة: ٣٫٤</div>
+        <div class="date" style="margin-top:6px">رقم النسخة: ٣٫٥</div>
       </div>
     </aside>
   </div>
@@ -478,6 +483,7 @@ function render(){
   $('autoNext').checked=!!S.autoNext;drawVibG();$('tickSnd').checked=!!S.tickSnd;
   const ch=$('chips').querySelector('[aria-pressed=true]');if(ch)ch.scrollIntoView({block:'nearest',inline:'nearest'});
   if(typeof hswSync==='function')hswSync();
+  if(typeof drawDots==='function')requestAnimationFrame(drawDots);
 }
 
 /* counting */
@@ -548,6 +554,20 @@ document.addEventListener('keydown',e=>{
   if(e.code==='Space'||e.key==='Enter'&&(e.target===document.body||e.target.id==='ring')){e.preventDefault();tap()}
   if(e.key==='ArrowLeft')go(1);if(e.key==='ArrowRight')go(-1);
 });
+/* نقط صفحات شريط الأذكار */
+function drawDots(){
+  const el=$('chips'),box=$('pdots'),W=el.clientWidth,SW=el.scrollWidth;
+  const n=W?Math.ceil((SW-6)/W):1;
+  if(n<=1){box.hidden=true;box.innerHTML='';return}
+  box.hidden=false;
+  const pos=Math.abs(el.scrollLeft);let c=Math.round(pos/W);if(pos+W>=SW-6)c=n-1;c=Math.max(0,Math.min(c,n-1));
+  if(box.children.length!==n)box.innerHTML=Array.from({length:n},(_,i)=>`<button type="button" data-pg="${i}" aria-label="صفحة ${ar(i+1)} من الأذكار"><i></i></button>`).join('');
+  [...box.children].forEach((b,i)=>{b.classList.toggle('on',i===c);b.setAttribute('aria-current',i===c?'true':'false')});
+}
+{let raf=0;$('chips').addEventListener('scroll',()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(drawDots)},{passive:true});
+ window.addEventListener('resize',()=>requestAnimationFrame(drawDots));
+ $('pdots').addEventListener('click',e=>{const b=e.target.closest('[data-pg]');if(!b)return;const el=$('chips'),W=el.clientWidth,dir=getComputedStyle(el).direction==='rtl'?-1:1;
+   el.scrollTo({left:dir*Math.min(+b.dataset.pg*W,el.scrollWidth-W),behavior:'smooth'})});}
 function go(d){const i=S.azkar.indexOf(cur()),j=i+d;if(j<0||j>=S.azkar.length)return;S.cur=S.azkar[j].id;save();render()}
 $('next').onclick=()=>go(1);$('prev').onclick=()=>go(-1);
 const pick=e=>{const b=e.target.closest('[data-id]');if(b){S.cur=b.dataset.id;save();render()}};
