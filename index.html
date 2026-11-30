@@ -50,9 +50,9 @@ h1{font:700 clamp(30px,5vw,44px)/1.05 "El Messiri",serif;margin:0}
 .dots{display:inline-flex;gap:3px;margin-inline-start:6px;vertical-align:middle}.dots i{width:7px;height:7px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--c)}
 /* chips */
 .bar{display:flex;align-items:flex-start;gap:6px;margin:18px 0 6px}
-.chips{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x proximity;padding:6px 4px 8px;flex:1;scrollbar-width:none}
+.chips{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:4px;padding:6px 4px 8px;flex:1;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
-.chip{flex:none;scroll-snap-align:start;width:74px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:0;color:var(--ink)}
+.chip{flex:none;scroll-snap-align:start;width:var(--bw,74px);display:flex;flex-direction:column;align-items:center;gap:6px;padding:0;color:var(--ink)}
 .bd{position:relative;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:var(--card);transition:background .2s,box-shadow .2s,transform .15s}
 .bd svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
 .bd .tk{fill:none;stroke:var(--line);stroke-width:4}
@@ -115,7 +115,7 @@ h1{font:700 clamp(30px,5vw,44px)/1.05 "El Messiri",serif;margin:0}
   .main{padding:14px 12px 14px;border-radius:24px}
   .zname{font-size:clamp(22px,6vw,30px)}
   .mini{width:min(60vw,240px)}
-  .chip{width:64px;gap:4px}.bd{width:50px;height:50px}.add{width:50px;margin-top:6px}.add span{width:50px;height:50px;font-size:24px}
+  .chip{width:var(--bw,64px);gap:4px}.bd{width:50px;height:50px}.add{width:50px;margin-top:6px}.add span{width:50px;height:50px;font-size:24px}
   .chip .t{font-size:11px}
   header{gap:6px}
   .prs{margin:8px auto 0}
@@ -276,7 +276,7 @@ h1{font:700 clamp(30px,5vw,44px)/1.05 "El Messiri",serif;margin:0}
           <span class="date" id="vibHint"></span>
         </div>
         <label class="toggle">صوت خفيف مع كل تسبيحة<input type="checkbox" class="sw" id="tickSnd"></label>
-        <div class="date" style="margin-top:6px">رقم النسخة: ٣٫٥</div>
+        <div class="date" style="margin-top:6px">رقم النسخة: ٣٫٦</div>
       </div>
     </aside>
   </div>
@@ -554,9 +554,18 @@ document.addEventListener('keydown',e=>{
   if(e.code==='Space'||e.key==='Enter'&&(e.target===document.body||e.target.id==='ring')){e.preventDefault();tap()}
   if(e.key==='ArrowLeft')go(1);if(e.key==='ArrowRight')go(-1);
 });
+/* عرض الحبّات بيتظبط بحيث عدد صحيح منها يملا الشريط، فمفيش حبّة مقصوصة على الطرف */
+function fitBeads(){
+  const el=$('chips'),cs=getComputedStyle(el);
+  const W=el.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),gap=parseFloat(cs.columnGap)||6;
+  if(W<=0)return;
+  const min=innerWidth<=600?62:72,n=Math.max(1,Math.floor((W+gap)/(min+gap)));
+  el.style.setProperty('--bw',((W-(n-1)*gap)/n).toFixed(2)+'px');
+}
 /* نقط صفحات شريط الأذكار */
 function drawDots(){
-  const el=$('chips'),box=$('pdots'),W=el.clientWidth,SW=el.scrollWidth;
+  fitBeads();
+  const el=$('chips'),box=$('pdots'),W=el.clientWidth-8,SW=el.scrollWidth-8;
   const n=W?Math.ceil((SW-6)/W):1;
   if(n<=1){box.hidden=true;box.innerHTML='';return}
   box.hidden=false;
@@ -567,7 +576,7 @@ function drawDots(){
 {let raf=0;$('chips').addEventListener('scroll',()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(drawDots)},{passive:true});
  window.addEventListener('resize',()=>requestAnimationFrame(drawDots));
  $('pdots').addEventListener('click',e=>{const b=e.target.closest('[data-pg]');if(!b)return;const el=$('chips'),W=el.clientWidth,dir=getComputedStyle(el).direction==='rtl'?-1:1;
-   el.scrollTo({left:dir*Math.min(+b.dataset.pg*W,el.scrollWidth-W),behavior:'smooth'})});}
+   el.scrollTo({left:dir*Math.min(+b.dataset.pg*(W-8+6),el.scrollWidth-W),behavior:'smooth'})});}
 function go(d){const i=S.azkar.indexOf(cur()),j=i+d;if(j<0||j>=S.azkar.length)return;S.cur=S.azkar[j].id;save();render()}
 $('next').onclick=()=>go(1);$('prev').onclick=()=>go(-1);
 const pick=e=>{const b=e.target.closest('[data-id]');if(b){S.cur=b.dataset.id;save();render()}};
