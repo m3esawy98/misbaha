@@ -89,7 +89,7 @@ h1{font:700 clamp(30px,5vw,44px)/1.05 "El Messiri",serif;margin:0}
 .mini svg{width:100%;height:100%;overflow:visible}
 .cluster{--pad:clamp(132px,36vw,168px);--r:calc(var(--pad) / 2 + 66px);position:relative;width:calc(var(--r) * 2 + 60px);max-width:100%;height:calc(var(--r) * 2 + 20px);margin:0 auto}
 .cluster .act{position:absolute;left:50%;top:50%;width:64px;padding:0;transform:translate(-50%,-50%) rotate(var(--a)) translate(var(--r)) rotate(calc(var(--a) * -1))}
-.cluster .act .ic{border-radius:50%!important;width:52px;height:52px;color:#fff;
+.cluster .act .ic,.cluster .act.edit .ic{border-radius:50%!important;width:52px;height:52px;color:#fff;
   background:radial-gradient(circle at 34% 28%,color-mix(in srgb,var(--k) 50%,#fff) 0,var(--k) 46%,color-mix(in srgb,var(--k) 68%,#000) 100%);
   box-shadow:inset 0 -4px 7px color-mix(in srgb,var(--k) 55%,#000),inset 0 3px 5px rgba(255,255,255,.4),0 7px 12px -5px color-mix(in srgb,var(--k) 65%,#000);
   transition:transform .08s,box-shadow .08s}
@@ -295,7 +295,7 @@ h1{font:700 clamp(30px,5vw,44px)/1.05 "El Messiri",serif;margin:0}
           <span class="date" id="vibHint"></span>
         </div>
         <label class="toggle">صوت خفيف مع كل تسبيحة<input type="checkbox" class="sw" id="tickSnd"></label>
-        <div class="date" style="margin-top:6px">رقم النسخة: ٤٫٤</div>
+        <div class="date" style="margin-top:6px">رقم النسخة: ٤٫٥</div>
       </div>
     </aside>
   </div>
@@ -404,45 +404,37 @@ const doneCount=()=>S.azkar.filter(z=>prog(z).done).length;
 const unitStat=()=>S.azkar.reduce((a,z)=>{const p=prog(z);a.d+=p.du;a.t+=p.units;return a},{d:0,t:0});
 
 /* audio + vibration */
-/* الصوت: الآيفون بيوقف الـ AudioContext لما التطبيق يروح للخلفية أو الشاشة تقفل أو تيجي مكالمة،
-   وساعات ما بيرجعش. فبنعمل context جديد بعد أي رجوع من الخلفية، وبنصحّيه مع كل لمسة */
-let ac=null,acStale=false;
-function audio(){
-  try{
-    if(ac&&(acStale||ac.state==='closed')){try{ac.close()}catch(e){}ac=null}
-    acStale=false;
-    if(!ac){
-      const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;
-      try{if(navigator.audioSession)navigator.audioSession.type='ambient'}catch(e){}
-      ac=new AC();
-      const b=ac.createBuffer(1,1,22050),src=ac.createBufferSource();src.buffer=b;src.connect(ac.destination);src.start(0);
+/* الصوت: بدل Web Audio (اللي الآيفون بيسكّته ساعات بعد الخلفية أو المكالمات حتى لو باين شغال)،
+   بنولّد كل نغمة مرة واحدة كملف WAV صغير ونشغّلها بعنصر <audio> عادي، وده أثبت على الآيفون */
+const SR=22050;
+function makeWav(notes){
+  const len=Math.ceil((Math.max(...notes.map(n=>n[1]+n[2]))+.06)*SR),d=new Float32Array(len);
+  for(const [f,st,du,vol] of notes){
+    const s0=Math.floor(st*SR),n=Math.floor(du*SR),att=Math.floor(.01*SR);
+    for(let i=0;i<n&&s0+i<len;i++){
+      const env=i<att?i/att:Math.exp(Math.log(.0001)*(i-att)/(n-att));
+      d[s0+i]+=Math.sin(2*Math.PI*f*i/SR)*vol*env;
     }
-    if(ac.state!=='running'){const p=ac.resume();if(p&&p.catch)p.catch(()=>{})}
-    return ac;
-  }catch(e){return null}
-}
-function tone(f,start,dur,vol){
-  const c=audio();if(!c)return;
-  const play=()=>{try{
-    const o=c.createOscillator(),g=c.createGain(),t=c.currentTime+start;
-    o.type='sine';o.frequency.value=f;
-    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
-    o.connect(g).connect(c.destination);o.start(t);o.stop(t+dur+.05);
-  }catch(e){}};
-  if(c.state==='running')play();
-  else{
-    let done=false;const go=()=>{if(!done){done=true;play()}};
-    try{c.resume().then(go).catch(()=>{})}catch(e){}
-    /* لو ما صحيش خلال ربع ثانية، نعمل context جديد ونجرب تاني */
-    setTimeout(()=>{if(!done&&c.state!=='running'){acStale=true;const n=audio();if(n){ac=n;done=true;try{const o=n.createOscillator(),g=n.createGain(),t=n.currentTime+.01;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(n.destination);o.start(t);o.stop(t+dur+.05)}catch(e){}}}},250);
   }
+  const buf=new ArrayBuffer(44+len*2),v=new DataView(buf),w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
+  w(0,'RIFF');v.setUint32(4,36+len*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
+  v.setUint32(24,SR,true);v.setUint32(28,SR*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,len*2,true);
+  for(let i=0;i<len;i++)v.setInt16(44+i*2,Math.max(-1,Math.min(1,d[i]))*32767,true);
+  return URL.createObjectURL(new Blob([buf],{type:'audio/wav'}));
 }
-document.addEventListener('visibilitychange',()=>{if(document.hidden)acStale=true});
-window.addEventListener('pageshow',e=>{if(e.persisted)acStale=true});
-window.addEventListener('focus',()=>{if(ac&&ac.state!=='running')acStale=true});
-/* أول لمسة بعد الرجوع بتجهّز الصوت قبل ما نحتاجه */
-document.addEventListener('touchstart',()=>{if(!ac||acStale||ac.state!=='running')audio()},{passive:true,capture:true});
-document.addEventListener('mousedown',()=>{if(!ac||acStale||ac.state!=='running')audio()},{capture:true});
+const SOUNDS={
+  tick:[[1400,0,.05,.12]],
+  alert:[[880,0,.18,.45],[1175,.18,.25,.45]],
+  done:[[784,0,.5,.32],[988,.13,.5,.32],[1175,.26,.5,.32],[1568,.39,.5,.32]],
+  capped:[[1047,0,.22,.35],[784,.16,.35,.35]]
+};
+const POOL={};
+try{if(navigator.audioSession)navigator.audioSession.type='ambient'}catch(e){}
+try{for(const k in SOUNDS){const url=makeWav(SOUNDS[k]);POOL[k]={i:0,els:[0,1,2,3].map(()=>{const a=new Audio(url);a.preload='auto';a.setAttribute('playsinline','');return a})}}}catch(e){}
+function playS(k){
+  const p=POOL[k];if(!p)return;
+  try{const a=p.els[p.i=(p.i+1)%p.els.length];a.pause();a.currentTime=0;const r=a.play();if(r&&r.catch)r.catch(()=>{})}catch(e){}
+}
 /* الاهتزاز: أندرويد عن طريق vibrate، والآيفون (iOS 18+) عن طريق مفتاح switch
    — سفاري بيعمل اهتزاز خفيف كل ما مفتاح switch يتقلب (نفس طريقة تطبيق العادات) */
 const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform));
@@ -459,11 +451,11 @@ function buzz(p,sw){
     for(let i=0;i<a.length;i+=2){const at=t;if(!(i===0&&sw)){if(at===0)iosHaptic();else setTimeout(iosHaptic,at)}t+=a[i]+(a[i+1]||0)}
   }catch(e){}
 }
-const sndTick=()=>tone(1400,0,.05,.08);
-const sndAlert=()=>{tone(880,0,.18,.3);tone(1175,.18,.25,.3)};
-const sndDone=()=>{[784,988,1175,1568].forEach((f,i)=>tone(f,i*.13,.5,.28))};
+const sndTick=()=>playS('tick');
+const sndAlert=()=>playS('alert');
+const sndDone=()=>playS('done');
 /* نغمة «العدّ مكتمل» لما تدوس بعد ما الذكر وقف: نغمتين نازلين هاديين */
-const sndCapped=()=>{tone(1047,0,.22,.22);tone(784,.16,.35,.22)};
+const sndCapped=()=>playS('capped');
 
 /* render */
 /* حبّات متناسبة مع العدّاد: لحد ٥٠ كل ضغطة حبّة، وبعد كده كل حبّة = عدد ثابت */
