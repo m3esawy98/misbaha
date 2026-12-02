@@ -174,6 +174,15 @@ h1{font:700 clamp(30px,5vw,44px)/1.05 "El Messiri",serif;margin:0}
 .side{display:grid;gap:18px}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:18px 18px 12px}
 .panel h2{font:700 22px/1.2 "El Messiri",serif;margin:0 0 10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.grow{display:flex;align-items:center;gap:6px}.grow .goal{flex:1;min-width:0}
+.gck{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;border:2px solid color-mix(in srgb,var(--c) 45%,var(--line));background:transparent;transition:background .2s,border-color .2s}
+.gck svg{width:20px;height:20px;stroke:var(--c);fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:.25}
+.gck:hover svg{opacity:.6}
+.gck.on{background:var(--c);border-color:var(--c)}.gck.on svg{stroke:#fff;opacity:1}
+.lphint{text-align:center;font-size:12px;color:var(--mute);margin-top:2px}
+.ring.lp{transform:scale(.93)!important}
+.lpm h3{margin-bottom:2px}.lpm .big{width:100%;min-height:52px;font-size:17px;justify-content:center;margin:12px 0}
+.lpm .row .in{flex:1}
 .goal{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;width:100%;text-align:start;padding:10px 8px;border-radius:14px}
 .goal:hover,.goal.on{background:var(--bg2)}
 .goal .gn{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -268,6 +277,7 @@ h1{font:700 clamp(30px,5vw,44px)/1.05 "El Messiri",serif;margin:0}
         <button class="act cut c-br" id="splitBtn"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4L8.1 15.9M14.5 14.5L20 20M8.1 8.1L12 12"/></svg></span><span>التقسيم</span></button>
         <button class="act edit c-bl" id="edit"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg></span><span>تعديل</span></button>
       </div>
+      <div class="lphint" id="lphint">ضغطة طويلة على الزرار لو خلّصت الذكر بره التطبيق</div>
       <button type="button" class="nextbtn" id="nextBtn" hidden><span id="nextLbl"></span><svg id="nextArr" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
     </section>
 
@@ -295,7 +305,7 @@ h1{font:700 clamp(30px,5vw,44px)/1.05 "El Messiri",serif;margin:0}
           <span class="date" id="vibHint"></span>
         </div>
         <label class="toggle">صوت خفيف مع كل تسبيحة<input type="checkbox" class="sw" id="tickSnd"></label>
-        <div class="date" style="margin-top:6px">رقم النسخة: ٤٫٥</div>
+        <div class="date" style="margin-top:6px">رقم النسخة: ٤٫٦</div>
       </div>
     </aside>
   </div>
@@ -347,6 +357,16 @@ h1{font:700 clamp(30px,5vw,44px)/1.05 "El Messiri",serif;margin:0}
   </form>
 </div>
 
+<div class="ov" id="lp" role="dialog" aria-modal="true" aria-labelledby="lpT">
+  <div class="modal lpm">
+    <h3 id="lpT"></h3><div class="date" id="lpS"></div>
+    <button type="button" class="btn pri big" id="lpDone">خلّصته ✓</button>
+    <div class="f"><span>أو زوّد عدد قريته بره التطبيق</span>
+      <div class="row"><input class="in" id="lpN" type="number" inputmode="numeric" min="1" placeholder="مثلاً ٥٠"><button type="button" class="btn" id="lpAdd">زوّد</button></div>
+      <div class="err" id="lpErr"></div></div>
+    <div class="mfoot"><button type="button" class="btn" id="lpCancel">إلغاء</button></div>
+  </div>
+</div>
 <div class="toast" id="toast" role="status"><span id="tmsg"></span><button id="tbtn"></button></div>
 
 <script>
@@ -514,7 +534,9 @@ function render(){
   $('pct').textContent=ar(Math.round(tot/all*100))+'٪';
   $('goals').innerHTML=S.azkar.map(x=>{const g=prog(x);
     const gv=x.perPrayer?`<span class="dots">${PRAYERS.map(([p])=>`<i class="${pc(x,p)>=x.target?'on':''}"></i>`).join('')}</span> ${ar(g.du)}/٥`:`${ar(g.c)} / ${ar(g.t)}`;
-    return `<button class="goal ${x.id===z.id?'on':''} ${g.done?'done':''}" style="--c:${x.color}" data-id="${esc(x.id)}"><span class="gn">${esc(x.name)}</span><span class="gv">${gv}</span><span class="track"><span class="fill" style="display:block;width:${Math.min(g.c/g.t*100,100)}%"></span></span></button>`}).join('');
+    const ckOn=x.perPrayer?pc(x,curPr(x))>=x.target:g.done;
+    const ckLbl=x.perPrayer?`${esc(x.name)} — ${PRAYERS.find(([p])=>p===curPr(x))[1]}`:esc(x.name);
+    return `<div class="grow" style="--c:${x.color}"><button type="button" class="gck${ckOn?' on':''}" data-ck="${esc(x.id)}" aria-pressed="${ckOn}" aria-label="سجّل إنك خلّصت ${ckLbl}"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button><button class="goal ${x.id===z.id?'on':''} ${g.done?'done':''}" data-id="${esc(x.id)}"><span class="gn">${esc(x.name)}</span><span class="gv">${gv}</span><span class="track"><span class="fill" style="display:block;width:${Math.min(g.c/g.t*100,100)}%"></span></span></button></div>`}).join('');
   const days=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
     let h=i===0?unitStat():S.history[k];if(typeof h==='number')h={d:h,t:S.azkar.length};
     const v=h&&h.t?Math.min(Math.round(h.d/h.t*100),100):0;days.push({lbl:d.toLocaleDateString('ar-EG',{weekday:'short'}),v})}
@@ -566,11 +588,19 @@ function tap(sw){sw=sw===true;
 /* العدّ بالضغط بس: لو الصباع اتحرك (سحب في أي اتجاه) ما بنعدّش */
 let tp=null,moved=false;
 const TOL=12;
-$('ring').addEventListener('touchstart',e=>{const t=e.touches[0];tp={x:t.clientX,y:t.clientY};moved=e.touches.length>1},{passive:true});
-$('ring').addEventListener('touchmove',e=>{if(!tp)return;const t=e.touches[0];if(Math.abs(t.clientX-tp.x)>TOL||Math.abs(t.clientY-tp.y)>TOL)moved=true},{passive:true});
-$('ring').addEventListener('touchcancel',()=>{moved=true},{passive:true});
-$('hsw').addEventListener('change',e=>{e.stopPropagation();if(moved){moved=false;return}tap(true)});
-$('ring').addEventListener('click',e=>{if(e.target===$('hsw'))return;if(moved){e.preventDefault();moved=false;return}
+/* ضغطة طويلة (أكتر من نص ثانية من غير حركة) = تسجيل ذكر اتقرا بره التطبيق */
+let lpTimer=null,lpFired=false;
+const lpStart=()=>{lpFired=false;clearTimeout(lpTimer);lpTimer=setTimeout(()=>{if(moved)return;lpFired=true;$('ring').classList.remove('lp');openLP()},550);setTimeout(()=>{if(lpTimer&&!moved&&!lpFired)$('ring').classList.add('lp')},180)};
+const lpStop=()=>{clearTimeout(lpTimer);lpTimer=null;$('ring').classList.remove('lp')};
+$('ring').addEventListener('touchstart',e=>{const t=e.touches[0];tp={x:t.clientX,y:t.clientY};moved=e.touches.length>1;if(!moved)lpStart()},{passive:true});
+$('ring').addEventListener('touchmove',e=>{if(!tp)return;const t=e.touches[0];if(Math.abs(t.clientX-tp.x)>TOL||Math.abs(t.clientY-tp.y)>TOL){moved=true;lpStop()}},{passive:true});
+$('ring').addEventListener('touchend',lpStop,{passive:true});
+$('ring').addEventListener('touchcancel',()=>{moved=true;lpStop()},{passive:true});
+$('ring').addEventListener('mousedown',e=>{if(e.button===0&&!('ontouchstart' in window))lpStart()});
+['mouseup','mouseleave'].forEach(t=>$('ring').addEventListener(t,()=>{if(!('ontouchstart' in window))lpStop()}));
+$('ring').addEventListener('contextmenu',e=>e.preventDefault());
+$('hsw').addEventListener('change',e=>{e.stopPropagation();if(lpFired){lpFired=false;e.target.checked=!e.target.checked;return}if(moved){moved=false;return}tap(true)});
+$('ring').addEventListener('click',e=>{if(e.target===$('hsw'))return;if(lpFired){e.preventDefault();lpFired=false;return}if(moved){e.preventDefault();moved=false;return}
  if($('hsw').disabled){e.preventDefault();tap()}});
 /* سفاري على الآيفون بيهتز بس لما المستخدم نفسه يلمس مفتاح switch.
    فبنشغّل المفتاح الشفاف فوق الدايرة بس قبل الضغطة اللي هتوصّل لهدف مرحلي أو نهائي،
@@ -591,6 +621,7 @@ let fVib2='';
 function drawFVib(){$('fVib2').querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-checked',b.dataset.v===fVib2));$('fVibDef').textContent=`زي الإعدادات العامة (${VNAME[S.vibG]})`;$('fVibHint').textContent=VHINT[fVib2||S.vibG]||''}
 $('fVib2').onclick=e=>{const b=e.target.closest('[data-v]');if(b){fVib2=b.dataset.v;drawFVib()}};
 document.addEventListener('keydown',e=>{
+  if($('lp').classList.contains('show')){if(e.key==='Escape')closeLP();return}
   if($('ov').classList.contains('show')){if(e.key==='Escape')closeM();return}
   if(e.target.tagName==='INPUT'||e.target.tagName==='BUTTON'&&(e.code==='Space'||e.key==='Enter'))return;
   if(e.code==='Space'||e.key==='Enter'&&(e.target===document.body||e.target.id==='ring')){e.preventDefault();tap()}
@@ -623,7 +654,37 @@ function go(d){const i=S.azkar.indexOf(cur()),j=i+d;if(j<0||j>=S.azkar.length)re
 $('nextBtn').onclick=()=>{const n=nextUnfinished();if(n){S.cur=n.id;save();render()}else{const z=cur();if(z&&z.sound!==false)sndCapped()}};
 $('next').onclick=()=>go(1);$('prev').onclick=()=>go(-1);
 const pick=e=>{const b=e.target.closest('[data-id]');if(b){S.cur=b.dataset.id;save();render()}};
-$('chips').onclick=pick;$('goals').onclick=pick;
+$('chips').onclick=pick;
+$('goals').onclick=e=>{const c=e.target.closest('[data-ck]');if(c){const z=S.azkar.find(x=>x.id===c.dataset.ck);if(z)markDone(z);return}pick(e)};
+/* تسجيل ذكر اتقرا بره التطبيق */
+const keyOf=z=>z.perPrayer?z.id+'@'+curPr(z):z.id;
+const lblOf=z=>z.perPrayer?`«${z.name}» (${PRAYERS.find(([p])=>p===curPr(z))[1]})`:`«${z.name}»`;
+function markDone(z){
+  rollover();const k=keyOf(z),prev=S.counts[k]||0;
+  if(prev>=z.target){toast(`${lblOf(z)} مكتمل بالفعل`);return}
+  if(z.perPrayer)S.pp[z.id]=curPr(z);
+  S.counts[k]=z.target;save();render();if(z.sound!==false)sndDone();
+  toast(`سجّلت ${lblOf(z)} مكتمل`,'تراجع',()=>{S.counts[k]=prev;save();render()});
+}
+function addCount(z,n){
+  rollover();const k=keyOf(z),prev=S.counts[k]||0;
+  let v=prev+n;if(z.cap)v=Math.min(v,z.target);
+  S.counts[k]=v;save();render();
+  if(prev<z.target&&v>=z.target&&z.sound!==false)sndDone();
+  toast(`زوّدت ${ar(v-prev)} على ${lblOf(z)}`,'تراجع',()=>{S.counts[k]=prev;save();render()});
+}
+function openLP(){
+  const z=cur();if(!z)return;
+  $('lpT').textContent=z.name+(z.perPrayer?' — '+PRAYERS.find(([p])=>p===curPr(z))[1]:'');
+  const c=cnt(z);$('lpS').textContent=`وصلت ${ar(c)} من ${ar(z.target)}`;
+  $('lpDone').disabled=c>=z.target;$('lpDone').textContent=c>=z.target?'مكتمل بالفعل ✓':'خلّصته ✓';
+  $('lpN').value='';$('lpErr').textContent='';$('lp').classList.add('show');
+}
+const closeLP=()=>$('lp').classList.remove('show');
+$('lpCancel').onclick=closeLP;$('lp').onclick=e=>{if(e.target===$('lp'))closeLP()};
+$('lpDone').onclick=()=>{const z=cur();closeLP();if(z)markDone(z)};
+$('lpAdd').onclick=()=>{const z=cur(),n=Math.floor(+toLat($('lpN').value));if(!n||n<1){$('lpErr').textContent='اكتب رقم صحيح';return}closeLP();if(z)addCount(z,n)};
+$('lpN').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('lpAdd').click()}});
 $('prs').onclick=e=>{const b=e.target.closest('[data-p]');if(b){S.pp[cur().id]=b.dataset.p;save();render()}};
 $('undo').onclick=()=>{const z=cur();if(cnt(z)>0){S.counts[kz(z)]=cnt(z)-1;save();render()}};
 let resetArm=0;
