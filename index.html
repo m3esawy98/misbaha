@@ -174,7 +174,10 @@ h1{font:700 clamp(30px,5vw,44px)/1.05 "El Messiri",serif;margin:0}
 .side{display:grid;gap:18px}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:18px 18px 12px}
 .panel h2{font:700 22px/1.2 "El Messiri",serif;margin:0 0 10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
-.grow{display:flex;align-items:center;gap:6px}.grow .goal{flex:1;min-width:0}
+.grow{display:flex;align-items:center;gap:6px;border-radius:14px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:box-shadow .15s}
+.grow.lifted{position:relative;z-index:5;background:var(--card);box-shadow:0 16px 32px -12px rgba(0,0,0,.4);outline:2px solid var(--c)}
+#goals.sorting .grow:not(.lifted){opacity:.8}
+.sorthint{font-size:12px;color:var(--mute);margin:-4px 0 8px}.grow .goal{flex:1;min-width:0}
 .gck{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;border:2px solid color-mix(in srgb,var(--c) 45%,var(--line));background:transparent;transition:background .2s,border-color .2s}
 .gck svg{width:20px;height:20px;stroke:var(--c);fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:.25}
 .gck:hover svg{opacity:.6}
@@ -285,6 +288,7 @@ h1{font:700 clamp(30px,5vw,44px)/1.05 "El Messiri",serif;margin:0}
       <div class="panel">
         <h2>أهداف اليوم <span class="date" id="pct"></span></h2>
         <div class="sum" id="sum"></div>
+        <div class="sorthint">ضغطة طويلة على أي ذكر واسحبه لفوق أو لتحت عشان تغيّر ترتيبه</div>
         <div id="goals"></div>
       </div>
       <div class="panel">
@@ -305,7 +309,7 @@ h1{font:700 clamp(30px,5vw,44px)/1.05 "El Messiri",serif;margin:0}
           <span class="date" id="vibHint"></span>
         </div>
         <label class="toggle">صوت خفيف مع كل تسبيحة<input type="checkbox" class="sw" id="tickSnd"></label>
-        <div class="date" style="margin-top:6px">رقم النسخة: ٤٫٦</div>
+        <div class="date" style="margin-top:6px">رقم النسخة: ٤٫٧</div>
       </div>
     </aside>
   </div>
@@ -536,7 +540,7 @@ function render(){
     const gv=x.perPrayer?`<span class="dots">${PRAYERS.map(([p])=>`<i class="${pc(x,p)>=x.target?'on':''}"></i>`).join('')}</span> ${ar(g.du)}/٥`:`${ar(g.c)} / ${ar(g.t)}`;
     const ckOn=x.perPrayer?pc(x,curPr(x))>=x.target:g.done;
     const ckLbl=x.perPrayer?`${esc(x.name)} — ${PRAYERS.find(([p])=>p===curPr(x))[1]}`:esc(x.name);
-    return `<div class="grow" style="--c:${x.color}"><button type="button" class="gck${ckOn?' on':''}" data-ck="${esc(x.id)}" aria-pressed="${ckOn}" aria-label="سجّل إنك خلّصت ${ckLbl}"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button><button class="goal ${x.id===z.id?'on':''} ${g.done?'done':''}" data-id="${esc(x.id)}"><span class="gn">${esc(x.name)}</span><span class="gv">${gv}</span><span class="track"><span class="fill" style="display:block;width:${Math.min(g.c/g.t*100,100)}%"></span></span></button></div>`}).join('');
+    return `<div class="grow" data-row="${esc(x.id)}" style="--c:${x.color}"><button type="button" class="gck${ckOn?' on':''}" data-ck="${esc(x.id)}" aria-pressed="${ckOn}" aria-label="سجّل إنك خلّصت ${ckLbl}"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button><button class="goal ${x.id===z.id?'on':''} ${g.done?'done':''}" data-id="${esc(x.id)}"><span class="gn">${esc(x.name)}</span><span class="gv">${gv}</span><span class="track"><span class="fill" style="display:block;width:${Math.min(g.c/g.t*100,100)}%"></span></span></button></div>`}).join('');
   const days=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
     let h=i===0?unitStat():S.history[k];if(typeof h==='number')h={d:h,t:S.azkar.length};
     const v=h&&h.t?Math.min(Math.round(h.d/h.t*100),100):0;days.push({lbl:d.toLocaleDateString('ar-EG',{weekday:'short'}),v})}
@@ -655,7 +659,55 @@ $('nextBtn').onclick=()=>{const n=nextUnfinished();if(n){S.cur=n.id;save();rende
 $('next').onclick=()=>go(1);$('prev').onclick=()=>go(-1);
 const pick=e=>{const b=e.target.closest('[data-id]');if(b){S.cur=b.dataset.id;save();render()}};
 $('chips').onclick=pick;
-$('goals').onclick=e=>{const c=e.target.closest('[data-ck]');if(c){const z=S.azkar.find(x=>x.id===c.dataset.ck);if(z)markDone(z);return}pick(e)};
+/* ترتيب الأذكار: ضغطة طويلة على ذكر في «أهداف اليوم» وسحبه */
+let sortJustEnded=false;
+{
+  const HOLD=420,SLOP=8,L=$('goals');
+  let timer=null,drag=null,start=null;
+  const mid=el=>{const r=el.getBoundingClientRect();return r.top+r.height/2};
+  const pt=e=>{const t=e.touches?(e.touches[0]||e.changedTouches[0]):e;return{x:t.clientX,y:t.clientY}};
+  function down(e){
+    if(e.button>0)return;
+    const row=e.target.closest('.grow');if(!row||e.target.closest('.gck'))return;
+    start={...pt(e),row};clearTimeout(timer);timer=setTimeout(()=>lift(row),HOLD);
+  }
+  function lift(row){
+    timer=null;if(L.querySelectorAll('.grow').length<2){start=null;return}
+    drag={row,origTop:row.offsetTop,startY:start.y+scrollY};
+    row.classList.add('lifted');L.classList.add('sorting');
+    try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}
+  }
+  function move(e){
+    if(!start)return;const p=pt(e);
+    if(!drag){if(Math.abs(p.x-start.x)>SLOP||Math.abs(p.y-start.y)>SLOP){clearTimeout(timer);timer=null;start=null}return}
+    if(e.cancelable)e.preventDefault();
+    if(p.y<70)scrollBy(0,-10);else if(p.y>innerHeight-70)scrollBy(0,10);
+    const row=drag.row;let prev=row.previousElementSibling,next=row.nextElementSibling;
+    while(prev&&p.y<mid(prev)){L.insertBefore(row,prev);prev=row.previousElementSibling}
+    while(next&&p.y>mid(next)){L.insertBefore(next,row);next=row.nextElementSibling}
+    row.style.transform=`translateY(${(p.y+scrollY-drag.startY)-(row.offsetTop-drag.origTop)}px) scale(1.02)`;
+  }
+  function up(){
+    clearTimeout(timer);timer=null;
+    if(drag){
+      const order=[...L.querySelectorAll('.grow')].map(x=>x.dataset.row),before=S.azkar.map(z=>z.id).join();
+      S.azkar.sort((a,b)=>order.indexOf(a.id)-order.indexOf(b.id));
+      drag.row.style.transform='';drag.row.classList.remove('lifted');L.classList.remove('sorting');drag=null;
+      sortJustEnded=true;setTimeout(()=>{sortJustEnded=false},400);
+      if(S.azkar.map(z=>z.id).join()!==before){save();toast('اتغيّر ترتيب الأذكار')}
+      render();
+    }
+    start=null;
+  }
+  L.addEventListener('touchstart',down,{passive:true});
+  L.addEventListener('mousedown',e=>{if(!('ontouchstart' in window))down(e)});
+  document.addEventListener('touchmove',move,{passive:false});
+  document.addEventListener('mousemove',move);
+  document.addEventListener('touchend',up);document.addEventListener('touchcancel',up);
+  document.addEventListener('mouseup',up);
+  L.addEventListener('contextmenu',e=>{if(e.target.closest('.grow'))e.preventDefault()});
+}
+$('goals').onclick=e=>{if(sortJustEnded){e.preventDefault();return}const c=e.target.closest('[data-ck]');if(c){const z=S.azkar.find(x=>x.id===c.dataset.ck);if(z)markDone(z);return}pick(e)};
 /* تسجيل ذكر اتقرا بره التطبيق */
 const keyOf=z=>z.perPrayer?z.id+'@'+curPr(z):z.id;
 const lblOf=z=>z.perPrayer?`«${z.name}» (${PRAYERS.find(([p])=>p===curPr(z))[1]})`:`«${z.name}»`;
