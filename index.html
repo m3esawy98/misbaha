@@ -309,7 +309,7 @@ h1{font:700 clamp(30px,5vw,44px)/1.05 "El Messiri",serif;margin:0}
           <span class="date" id="vibHint"></span>
         </div>
         <label class="toggle">صوت خفيف مع كل تسبيحة<input type="checkbox" class="sw" id="tickSnd"></label>
-        <div class="date" style="margin-top:6px">رقم النسخة: ٤٫٧</div>
+        <div class="date" style="margin-top:6px">رقم النسخة: ٤٫٩</div>
       </div>
     </aside>
   </div>
@@ -763,7 +763,7 @@ function openM(z){
   fAlerts=z?[...z.alerts]:[];$('fSound').checked=z?z.sound:true;
   fColor=z?z.color:COLORS[S.azkar.length%COLORS.length];
   $('del').style.display=z&&S.azkar.length>1?'':'none';$('del').textContent='حذف الذكر';delArm=0;
-  $('presets').innerHTML=[33,34,99,100,500,1000].map(n=>`<button type="button" class="pill" data-n="${n}">${ar(n)}</button>`).join('');
+  $('presets').innerHTML=[33,34,99,100,500,1000,5000].map(n=>`<button type="button" class="pill" data-n="${n}">${ar(n)}</button>`).join('');
   $('fColors').innerHTML=COLORS.map(c=>`<button type="button" class="sw-c" style="--c:${c}" data-c="${c}" aria-label="لون" aria-pressed="${c===fColor}"></button>`).join('');
   $('err').textContent='';$('sKeep').checked=false;cSegs=[];drawSegTags();drawAlerts();lastSplit='parts';splitPrev();
   $('ov').classList.add('show');setTimeout(()=>$('fName').focus(),50);
