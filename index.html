@@ -317,7 +317,7 @@ h1{font:700 clamp(30px,5vw,44px)/1.05 "El Messiri",serif;margin:0}
           <span class="date" id="vibHint"></span>
         </div>
         <label class="toggle">صوت خفيف مع كل تسبيحة<input type="checkbox" class="sw" id="tickSnd"></label>
-        <div class="date" style="margin-top:6px">رقم النسخة: ٥٫٠</div>
+        <div class="date" style="margin-top:6px">رقم النسخة: ٥٫١</div>
       </div>
     </aside>
   </div>
@@ -882,7 +882,15 @@ setInterval(()=>{const d=S.day;rollover();if(d!==S.day)render()},60000);
 }
 </script>
 <script>
-if('serviceWorker' in navigator&&location.protocol==='https:'){window.addEventListener('load',()=>{navigator.serviceWorker.register('/sw.js').catch(()=>{})})}
+if('serviceWorker' in navigator&&location.protocol==='https:'){
+  /* لما نسخة جديدة من التطبيق تشتغل، الصفحة بتعيد تحميل نفسها مرة واحدة عشان تبان على طول */
+  const hadCtrl=!!navigator.serviceWorker.controller;let reloaded=false;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadCtrl&&!reloaded){reloaded=true;location.reload()}});
+  window.addEventListener('load',()=>{navigator.serviceWorker.register('/sw.js',{updateViaCache:'none'}).then(r=>{
+    r.update().catch(()=>{});
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})});
+  }).catch(()=>{})});
+}
 </script>
 </body>
 </html>
